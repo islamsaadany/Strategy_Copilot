@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Porter's 5 Forces — Enhanced Cards Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F8FAFC;
+      color: #1E293B;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== Page Container ===== */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* ===== Page Header ===== */
+    .page-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.03em;
+    }
+    .page-header p {
+      font-size: 0.925rem;
+      color: #64748B;
+      margin-top: 6px;
+    }
+
+    /* ===== Summary Bar ===== */
+    .summary-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .summary-item {
+      flex: 1 1 170px;
+      min-width: 150px;
+    }
+    .summary-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .summary-item-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .summary-item-value {
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .summary-track {
+      width: 100%;
+      height: 6px;
+      background: #F1F5F9;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .summary-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    /* ===== Force Card Grid ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+    @media (min-width: 1080px) {
+      .card-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Force Card ===== */
+    .force-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .force-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .card-accent {
+      width: 100%;
+      height: 4px;
+    }
+
+    .card-header {
+      padding: 18px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.15rem;
+    }
+    .card-title-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-title-text h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .badge-factors {
+      background: #F1F5F9;
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    /* Intensity bar in card */
+    .intensity-section {
+      padding: 0 20px 4px;
+    }
+    .intensity-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .intensity-label-text {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .intensity-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+    }
+    .intensity-track {
+      width: 100%;
+      height: 8px;
+      background: #F1F5F9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .intensity-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--force-light), var(--force-color));
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* Factors */
+    .factors-list {
+      padding: 6px 20px 16px;
+      flex: 1;
+    }
+    .factor-item {
+      border-top: 1px solid #F1F5F9;
+      padding: 12px 0 10px;
+    }
+    .factor-item:first-child {
+      border-top: none;
+      padding-top: 6px;
+    }
+    .factor-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .factor-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1E293B;
+    }
+    .impact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 7px 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .impact-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .impact-high .impact-dot { background: #EF4444; }
+    .impact-high { background: #FEF2F2; color: #B91C1C; }
+    .impact-medium .impact-dot { background: #F59E0B; }
+    .impact-medium { background: #FFFBEB; color: #B45309; }
+    .impact-low .impact-dot { background: #22C55E; }
+    .impact-low { background: #F0FDF4; color: #15803D; }
+
+    .factor-desc {
+      font-size: 0.78rem;
+      color: #64748B;
+      line-height: 1.55;
+      margin-top: 3px;
+    }
+
+    /* CSS-only accordion for evidence */
+    .evidence-toggle {
+      display: none;
+    }
+    .evidence-trigger {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #94A3B8;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 2px 0;
+      transition: color 0.15s;
+    }
+    .evidence-trigger:hover {
+      color: #64748B;
+    }
+    .evidence-trigger .chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 0.6rem;
+    }
+    .evidence-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .evidence-toggle:checked ~ .evidence-content {
+      max-height: 200px;
+      opacity: 1;
+    }
+    .evidence-toggle:checked ~ .evidence-trigger .chevron {
+      transform: rotate(90deg);
+    }
+    .evidence-text {
+      font-size: 0.73rem;
+      color: #94A3B8;
+      background: #F8FAFC;
+      border-left: 2px solid #E2E8F0;
+      padding: 8px 12px;
+      margin-top: 6px;
+      border-radius: 0 6px 6px 0;
+      line-height: 1.5;
+    }
+
+    /* ===== Overall Assessment ===== */
+    .assessment-card {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F0F9FF 100%);
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 28px 30px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .assessment-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .assessment-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #3B82F6, #6366F1);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 1rem;
+    }
+    .assessment-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .assessment-body {
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.7;
+      max-width: 900px;
+    }
+
+    /* ===== Force-specific colour variables ===== */
+    .force-rivalry    { --force-color: #F43F5E; --force-light: #FDA4AF; --force-bg: #FFF1F2; --force-text: #BE123C; }
+    .force-entrants   { --force-color: #F59E0B; --force-light: #FCD34D; --force-bg: #FFFBEB; --force-text: #B45309; }
+    .force-substitutes{ --force-color: #6366F1; --force-light: #A5B4FC; --force-bg: #EEF2FF; --force-text: #4338CA; }
+    .force-supplier   { --force-color: #10B981; --force-light: #6EE7B7; --force-bg: #ECFDF5; --force-text: #047857; }
+    .force-buyer      { --force-color: #3B82F6; --force-light: #93C5FD; --force-bg: #EFF6FF; --force-text: #1D4ED8; }
+
+    /* Badge intensity colour helpers */
+    .badge-high   { background: #FEF2F2; color: #BE123C; }
+    .badge-medium { background: #FFFBEB; color: #B45309; }
+    .badge-low    { background: #F0FDF4; color: #15803D; }
+
+    /* Summary fill colours */
+    .fill-rivalry     { background: linear-gradient(90deg, #FDA4AF, #F43F5E); }
+    .fill-entrants    { background: linear-gradient(90deg, #FCD34D, #F59E0B); }
+    .fill-substitutes { background: linear-gradient(90deg, #A5B4FC, #6366F1); }
+    .fill-supplier    { background: linear-gradient(90deg, #6EE7B7, #10B981); }
+    .fill-buyer       { background: linear-gradient(90deg, #93C5FD, #3B82F6); }
+
+    .val-rivalry     { background: #FFF1F2; color: #BE123C; }
+    .val-entrants    { background: #FFFBEB; color: #B45309; }
+    .val-substitutes { background: #EEF2FF; color: #4338CA; }
+    .val-supplier    { background: #ECFDF5; color: #047857; }
+    .val-buyer       { background: #EFF6FF; color: #1D4ED8; }
+
+    /* ===== Watermark ===== */
+    .watermark {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.7rem;
+      color: #CBD5E1;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1>Porter's Five Forces Analysis</h1>
+    <p>Industry competitive dynamics assessment &mdash; Enhanced Cards View</p>
+  </header>
+
+  <!-- ===== Summary Bar ===== -->
+  <section class="summary-bar" aria-label="Forces intensity overview">
+
+    <div class="summary-item">
+      <div class="summary-item-header">
+        <span class="summary-item-name">Competitive Rivalry</span>
+        <span class="summary-item-value val-rivalry">HIGH</span>
+      </div>
+      <div class="summary-track"><div class="summary-fill fill-rivalry" style="width:85%"></div></div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-item-header">
+        <span class="summary-item-name">New Entrants</span>
+        <span class="summary-item-value val-entrants">MED</span>
+      </div>
+      <div class="summary-track"><div class="summary-fill fill-entrants" style="width:45%"></div></div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-item-header">
+        <span class="summary-item-name">Substitutes</span>
+        <span class="summary-item-value val-substitutes">LOW</span>
+      </div>
+      <div class="summary-track"><div class="summary-fill fill-substitutes" style="width:25%"></div></div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-item-header">
+        <span class="summary-item-name">Supplier Power</span>
+        <span class="summary-item-value val-supplier">MED</span>
+      </div>
+      <div class="summary-track"><div class="summary-fill fill-supplier" style="width:55%"></div></div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-item-header">
+        <span class="summary-item-name">Buyer Power</span>
+        <span class="summary-item-value val-buyer">HIGH</span>
+      </div>
+      <div class="summary-track"><div class="summary-fill fill-buyer" style="width:80%"></div></div>
+    </div>
+
+  </section>
+
+  <!-- ===== Card Grid ===== -->
+  <div class="card-grid">
+
+    <!-- ────────── Card 1: Competitive Rivalry ────────── -->
+    <article class="force-card force-rivalry">
+      <div class="card-accent" style="background:var(--force-color)"></div>
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon" style="background:var(--force-bg);color:var(--force-text)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="card-title-text">
+            <h2>Competitive Rivalry</h2>
+            <div class="card-badges">
+              <span class="badge badge-high">HIGH</span>
+              <span class="badge badge-factors">3 Factors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="intensity-section">
+        <div class="intensity-label-row">
+          <span class="intensity-label-text">Force Intensity</span>
+          <span class="intensity-pct">85%</span>
+        </div>
+        <div class="intensity-track"><div class="intensity-fill" style="width:85%"></div></div>
+      </div>
+      <div class="factors-list">
+        <!-- Factor 1 -->
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Aggressive Price Wars</span>
+            <span class="impact-badge impact-high"><span class="impact-dot"></span>High</span>
+          </div>
+          <p class="factor-desc">Major incumbents engaging in destructive price competition eroding margins across the industry</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-r1" />
+          <label class="evidence-trigger" for="ev-r1"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Average industry margins declined 12% YoY. Three of the top five players launched aggressive discount programs in Q3, triggering retaliatory price cuts across the sector.</div>
+          </div>
+        </div>
+        <!-- Factor 2 -->
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Market Saturation</span>
+            <span class="impact-badge impact-high"><span class="impact-dot"></span>High</span>
+          </div>
+          <p class="factor-desc">Limited market growth forcing competitors into direct share battles</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-r2" />
+          <label class="evidence-trigger" for="ev-r2"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Market growth rate has slowed to 1.2%, down from 5.8% five years ago. Customer acquisition costs have risen 40% as firms compete for a stagnant customer pool.</div>
+          </div>
+        </div>
+        <!-- Factor 3 -->
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Feature Commoditization</span>
+            <span class="impact-badge impact-medium"><span class="impact-dot"></span>Medium</span>
+          </div>
+          <p class="factor-desc">Products becoming increasingly similar, reducing differentiation opportunities</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-r3" />
+          <label class="evidence-trigger" for="ev-r3"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Feature parity analysis shows 78% overlap in core functionality among top providers. Patent filings in the sector have declined 20% as innovation slows.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ────────── Card 2: Threat of New Entrants ────────── -->
+    <article class="force-card force-entrants">
+      <div class="card-accent" style="background:var(--force-color)"></div>
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon" style="background:var(--force-bg);color:var(--force-text)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <div class="card-title-text">
+            <h2>Threat of New Entrants</h2>
+            <div class="card-badges">
+              <span class="badge badge-medium">MEDIUM</span>
+              <span class="badge badge-factors">2 Factors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="intensity-section">
+        <div class="intensity-label-row">
+          <span class="intensity-label-text">Force Intensity</span>
+          <span class="intensity-pct">45%</span>
+        </div>
+        <div class="intensity-track"><div class="intensity-fill" style="width:45%"></div></div>
+      </div>
+      <div class="factors-list">
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Capital Requirements</span>
+            <span class="impact-badge impact-medium"><span class="impact-dot"></span>Medium</span>
+          </div>
+          <p class="factor-desc">Significant upfront investment creates moderate barriers</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-e1" />
+          <label class="evidence-trigger" for="ev-e1"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Average market entry cost estimated at $15-25M. While venture funding remains available, only 3 new entrants successfully scaled in the past 24 months.</div>
+          </div>
+        </div>
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Brand Loyalty Barriers</span>
+            <span class="impact-badge impact-medium"><span class="impact-dot"></span>Medium</span>
+          </div>
+          <p class="factor-desc">Established brands maintain customer loyalty advantage</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-e2" />
+          <label class="evidence-trigger" for="ev-e2"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Top-3 incumbents hold a combined 68% NPS advantage. Customer retention rates for established brands average 87% compared to 52% for new entrants.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ────────── Card 3: Threat of Substitutes ────────── -->
+    <article class="force-card force-substitutes">
+      <div class="card-accent" style="background:var(--force-color)"></div>
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon" style="background:var(--force-bg);color:var(--force-text)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div class="card-title-text">
+            <h2>Threat of Substitutes</h2>
+            <div class="card-badges">
+              <span class="badge badge-low">LOW</span>
+              <span class="badge badge-factors">2 Factors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="intensity-section">
+        <div class="intensity-label-row">
+          <span class="intensity-label-text">Force Intensity</span>
+          <span class="intensity-pct">25%</span>
+        </div>
+        <div class="intensity-track"><div class="intensity-fill" style="width:25%"></div></div>
+      </div>
+      <div class="factors-list">
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Digital Alternatives</span>
+            <span class="impact-badge impact-medium"><span class="impact-dot"></span>Medium</span>
+          </div>
+          <p class="factor-desc">Emerging tech-based alternatives gaining some traction</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-s1" />
+          <label class="evidence-trigger" for="ev-s1"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Digital alternatives captured approximately 8% of adjacent market share. However, adoption remains limited to tech-savvy segments with a high churn rate of 35%.</div>
+          </div>
+        </div>
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">DIY Solutions</span>
+            <span class="impact-badge impact-low"><span class="impact-dot"></span>Low</span>
+          </div>
+          <p class="factor-desc">Limited viability of self-service alternatives</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-s2" />
+          <label class="evidence-trigger" for="ev-s2"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">DIY adoption rate remains below 4%. Surveys indicate complexity and time commitment as primary deterrents, with 72% of trialists reverting to professional solutions.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ────────── Card 4: Supplier Power ────────── -->
+    <article class="force-card force-supplier">
+      <div class="card-accent" style="background:var(--force-color)"></div>
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon" style="background:var(--force-bg);color:var(--force-text)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M8 18h8"/></svg>
+          </div>
+          <div class="card-title-text">
+            <h2>Supplier Power</h2>
+            <div class="card-badges">
+              <span class="badge badge-medium">MEDIUM</span>
+              <span class="badge badge-factors">2 Factors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="intensity-section">
+        <div class="intensity-label-row">
+          <span class="intensity-label-text">Force Intensity</span>
+          <span class="intensity-pct">55%</span>
+        </div>
+        <div class="intensity-track"><div class="intensity-fill" style="width:55%"></div></div>
+      </div>
+      <div class="factors-list">
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Concentrated Supply Base</span>
+            <span class="impact-badge impact-high"><span class="impact-dot"></span>High</span>
+          </div>
+          <p class="factor-desc">Few key suppliers dominate critical inputs</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-sp1" />
+          <label class="evidence-trigger" for="ev-sp1"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Top 3 suppliers control 74% of critical component supply. Lead times have increased 30% over 18 months, and two suppliers implemented 8-12% price increases.</div>
+          </div>
+        </div>
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Alternative Materials</span>
+            <span class="impact-badge impact-low"><span class="impact-dot"></span>Low</span>
+          </div>
+          <p class="factor-desc">Some substitute inputs reduce dependency</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-sp2" />
+          <label class="evidence-trigger" for="ev-sp2"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Two alternative material sources have been qualified, covering approximately 30% of input needs. R&amp;D investment in material alternatives grew 18% this fiscal year.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ────────── Card 5: Buyer Power ────────── -->
+    <article class="force-card force-buyer">
+      <div class="card-accent" style="background:var(--force-color)"></div>
+      <div class="card-header">
+        <div class="card-title-row">
+          <div class="card-icon" style="background:var(--force-bg);color:var(--force-text)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </div>
+          <div class="card-title-text">
+            <h2>Buyer Power</h2>
+            <div class="card-badges">
+              <span class="badge badge-high">HIGH</span>
+              <span class="badge badge-factors">3 Factors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="intensity-section">
+        <div class="intensity-label-row">
+          <span class="intensity-label-text">Force Intensity</span>
+          <span class="intensity-pct">80%</span>
+        </div>
+        <div class="intensity-track"><div class="intensity-fill" style="width:80%"></div></div>
+      </div>
+      <div class="factors-list">
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Low Switching Costs</span>
+            <span class="impact-badge impact-high"><span class="impact-dot"></span>High</span>
+          </div>
+          <p class="factor-desc">Customers can easily switch between providers</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-b1" />
+          <label class="evidence-trigger" for="ev-b1"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Average customer switching time is under 48 hours. Migration tools and data portability standards have further reduced friction, with churn rates at 22% annually.</div>
+          </div>
+        </div>
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Volume Buying Leverage</span>
+            <span class="impact-badge impact-high"><span class="impact-dot"></span>High</span>
+          </div>
+          <p class="factor-desc">Large customers negotiate significant discounts</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-b2" />
+          <label class="evidence-trigger" for="ev-b2"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Top 10 enterprise accounts represent 38% of revenue but receive average discounts of 25-35%. Contract renegotiation cycles have shortened from 24 to 12 months.</div>
+          </div>
+        </div>
+        <div class="factor-item">
+          <div class="factor-header">
+            <span class="factor-title">Price Sensitivity</span>
+            <span class="impact-badge impact-medium"><span class="impact-dot"></span>Medium</span>
+          </div>
+          <p class="factor-desc">Buyers increasingly focused on cost optimization</p>
+          <input type="checkbox" class="evidence-toggle" id="ev-b3" />
+          <label class="evidence-trigger" for="ev-b3"><span class="chevron">&#9654;</span> Evidence</label>
+          <div class="evidence-content">
+            <div class="evidence-text">Procurement surveys indicate 63% of buyers now rank price as a top-2 decision criterion, up from 41% three years ago. RFP frequency has increased 28%.</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /card-grid -->
+
+  <!-- ===== Overall Assessment ===== -->
+  <section class="assessment-card">
+    <div class="assessment-header">
+      <div class="assessment-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </div>
+      <h2>Overall Assessment</h2>
+    </div>
+    <p class="assessment-body">
+      The competitive landscape shows significant pressure from direct rivalry and buyer power, while moderate barriers to entry and supplier relationships provide some strategic stability. Strategic focus should be on differentiation to combat rivalry and building switching costs to reduce buyer power.
+    </p>
+  </section>
+
+  <div class="watermark">DESIGN MOCKUP &middot; CONCEPT C: ENHANCED CARDS &middot; SAMPLE DATA</div>
+
+</div><!-- /page -->
+
+</body>
+</html>

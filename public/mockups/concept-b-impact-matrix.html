@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porter's 5 Forces - Impact Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 2rem;
+    line-height: 1.6;
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  .page-header {
+    max-width: 1360px;
+    margin: 0 auto 2rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #f8fafc;
+    margin-bottom: 0.25rem;
+  }
+
+  .page-header .subtitle {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-weight: 400;
+  }
+
+  /* ── Summary Counters ───────────────────────────────────── */
+  .summary-bar {
+    max-width: 1360px;
+    margin: 0 auto 2rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 1rem;
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .summary-total {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .summary-total .count {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1;
+  }
+
+  .summary-total .label {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    line-height: 1.3;
+  }
+
+  .summary-pills {
+    display: flex;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pill-high {
+    background: rgba(244, 63, 94, 0.12);
+    border-color: rgba(244, 63, 94, 0.25);
+    color: #fb7185;
+  }
+  .pill-high .dot { background: #f43f5e; }
+
+  .pill-medium {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+  }
+  .pill-medium .dot { background: #f59e0b; }
+
+  .pill-low {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #34d399;
+  }
+  .pill-low .dot { background: #10b981; }
+
+  /* ── Main Layout ────────────────────────────────────────── */
+  .main-layout {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Swim Lanes ─────────────────────────────────────────── */
+  .swim-lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .swim-lane {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .lane-header {
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid #334155;
+  }
+
+  .lane-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .lane-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .lane-count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    margin-left: auto;
+  }
+
+  /* High lane */
+  .lane-high .lane-header { background: rgba(244, 63, 94, 0.06); }
+  .lane-high .lane-icon { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+  .lane-high .lane-title { color: #fb7185; }
+  .lane-high .lane-count { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+  .lane-high .lane-border { border-left: 3px solid #f43f5e; }
+
+  /* Medium lane */
+  .lane-medium .lane-header { background: rgba(245, 158, 11, 0.06); }
+  .lane-medium .lane-icon { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  .lane-medium .lane-title { color: #fbbf24; }
+  .lane-medium .lane-count { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  .lane-medium .lane-border { border-left: 3px solid #f59e0b; }
+
+  /* Low lane */
+  .lane-low .lane-header { background: rgba(16, 185, 129, 0.06); }
+  .lane-low .lane-icon { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .lane-low .lane-title { color: #34d399; }
+  .lane-low .lane-count { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .lane-low .lane-border { border-left: 3px solid #10b981; }
+
+  .lane-body {
+    padding: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── Factor Cards ───────────────────────────────────────── */
+  .factor-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    padding: 1.125rem 1.25rem;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .factor-card:hover {
+    border-color: #475569;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .factor-card .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .factor-card .factor-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.3;
+  }
+
+  .force-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+  }
+
+  .force-badge .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Force colors */
+  .force-rivalry { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.25); color: #a78bfa; }
+  .force-rivalry .badge-dot { background: #8b5cf6; }
+
+  .force-buyer { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.25); color: #60a5fa; }
+  .force-buyer .badge-dot { background: #3b82f6; }
+
+  .force-substitutes { background: rgba(236, 72, 153, 0.12); border-color: rgba(236, 72, 153, 0.25); color: #f472b6; }
+  .force-substitutes .badge-dot { background: #ec4899; }
+
+  .force-entrants { background: rgba(20, 184, 166, 0.12); border-color: rgba(20, 184, 166, 0.25); color: #2dd4bf; }
+  .force-entrants .badge-dot { background: #14b8a6; }
+
+  .force-supplier { background: rgba(249, 115, 22, 0.12); border-color: rgba(249, 115, 22, 0.25); color: #fb923c; }
+  .force-supplier .badge-dot { background: #f97316; }
+
+  .factor-card .description {
+    font-size: 0.8125rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+    line-height: 1.55;
+  }
+
+  .factor-card .evidence {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-style: italic;
+    line-height: 1.5;
+    padding-top: 0.5rem;
+    border-top: 1px solid #1e293b;
+  }
+
+  .factor-card .evidence::before {
+    content: "Evidence: ";
+    font-weight: 600;
+    color: #475569;
+    font-style: normal;
+  }
+
+  /* ── Overall Assessment ─────────────────────────────────── */
+  .assessment-card {
+    max-width: 1360px;
+    margin: 1.5rem auto 0;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .assessment-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6, #14b8a6, #f59e0b, #ec4899);
+  }
+
+  .assessment-card .assessment-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    margin-bottom: 0.625rem;
+  }
+
+  .assessment-card .assessment-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+  }
+
+  .assessment-card .assessment-text {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    line-height: 1.7;
+  }
+
+  /* ── Right Sidebar ──────────────────────────────────────── */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: sticky;
+    top: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .sidebar {
+      position: static;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .sidebar {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sidebar-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+
+  .sidebar-card .card-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    margin-bottom: 1rem;
+  }
+
+  /* ── Force Intensity Bars ───────────────────────────────── */
+  .intensity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .intensity-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .intensity-item .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .intensity-item .force-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .intensity-item .force-level {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .intensity-item .bar-track {
+    width: 100%;
+    height: 6px;
+    background: #0f172a;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .intensity-item .bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 1s ease;
+  }
+
+  .level-high .force-level { color: #fb7185; }
+  .level-high .bar-fill { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+  .level-medium .force-level { color: #fbbf24; }
+  .level-medium .bar-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+  .level-low .force-level { color: #34d399; }
+  .level-low .bar-fill { background: linear-gradient(90deg, #10b981, #34d399); }
+
+  /* ── Force Distribution ─────────────────────────────────── */
+  .distribution-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .distribution-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .distribution-item .dist-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .distribution-item .dist-name {
+    font-size: 0.8125rem;
+    color: #94a3b8;
+    flex: 1;
+  }
+
+  .distribution-item .dist-count {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    min-width: 1.5rem;
+    text-align: right;
+  }
+
+  .distribution-item .dist-bar-wrap {
+    width: 48px;
+    height: 4px;
+    background: #0f172a;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .distribution-item .dist-bar {
+    height: 100%;
+    border-radius: 9999px;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────── */
+  .page-footer {
+    max-width: 1360px;
+    margin: 2rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .page-footer span {
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+
+    .page-header h1 { font-size: 1.375rem; }
+
+    .summary-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .lane-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Animations ─────────────────────────────────────────── */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .swim-lane {
+    animation: fadeInUp 0.5s ease both;
+  }
+
+  .lane-high { animation-delay: 0.1s; }
+  .lane-medium { animation-delay: 0.25s; }
+  .lane-low { animation-delay: 0.4s; }
+
+  .factor-card {
+    animation: fadeInUp 0.4s ease both;
+  }
+
+  .lane-high .factor-card:nth-child(1) { animation-delay: 0.2s; }
+  .lane-high .factor-card:nth-child(2) { animation-delay: 0.28s; }
+  .lane-high .factor-card:nth-child(3) { animation-delay: 0.36s; }
+  .lane-high .factor-card:nth-child(4) { animation-delay: 0.44s; }
+  .lane-high .factor-card:nth-child(5) { animation-delay: 0.52s; }
+
+  .lane-medium .factor-card:nth-child(1) { animation-delay: 0.35s; }
+  .lane-medium .factor-card:nth-child(2) { animation-delay: 0.43s; }
+  .lane-medium .factor-card:nth-child(3) { animation-delay: 0.51s; }
+  .lane-medium .factor-card:nth-child(4) { animation-delay: 0.59s; }
+
+  .lane-low .factor-card:nth-child(1) { animation-delay: 0.5s; }
+  .lane-low .factor-card:nth-child(2) { animation-delay: 0.58s; }
+  .lane-low .factor-card:nth-child(3) { animation-delay: 0.66s; }
+</style>
+</head>
+<body>
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <h1>Porter's Five Forces &mdash; Impact Matrix</h1>
+    <p class="subtitle">Competitive landscape factors organized by impact severity</p>
+  </header>
+
+  <!-- Summary Bar -->
+  <section class="summary-bar">
+    <div class="summary-total">
+      <span class="count">12</span>
+      <span class="label">Factors<br>Identified</span>
+    </div>
+    <div class="summary-pills">
+      <span class="pill pill-high">
+        <span class="dot"></span>5 High Impact
+      </span>
+      <span class="pill pill-medium">
+        <span class="dot"></span>4 Medium Impact
+      </span>
+      <span class="pill pill-low">
+        <span class="dot"></span>3 Low Impact
+      </span>
+    </div>
+  </section>
+
+  <!-- Main Layout: Lanes + Sidebar -->
+  <div class="main-layout">
+
+    <!-- Swim Lanes -->
+    <div class="swim-lanes">
+
+      <!-- HIGH IMPACT -->
+      <section class="swim-lane lane-high">
+        <div class="lane-header">
+          <div class="lane-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <span class="lane-title">High Impact</span>
+          <span class="lane-count">5 factors</span>
+        </div>
+        <div class="lane-body">
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Aggressive Price Wars</span>
+              <span class="force-badge force-rivalry"><span class="badge-dot"></span>Competitive Rivalry</span>
+            </div>
+            <p class="description">Major incumbents engaging in sustained price competition, eroding industry profitability and forcing margin compression across all players.</p>
+            <p class="evidence">Top 3 competitors reduced prices by 15-20% over the last 18 months; gross margins declining industry-wide.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Low Switching Costs</span>
+              <span class="force-badge force-buyer"><span class="badge-dot"></span>Buyer Power</span>
+            </div>
+            <p class="description">Customers can easily migrate between providers with minimal friction, increasing their negotiating leverage significantly.</p>
+            <p class="evidence">Average customer churn rate of 28% annually; migration tools reduce switching time to under 48 hours.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Volume Buying Leverage</span>
+              <span class="force-badge force-buyer"><span class="badge-dot"></span>Buyer Power</span>
+            </div>
+            <p class="description">Large enterprise customers negotiate significant volume discounts, concentrating purchasing power among a few key accounts.</p>
+            <p class="evidence">Top 10 customers account for 45% of revenue; average discount tier reaches 30% for enterprise contracts.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Market Saturation</span>
+              <span class="force-badge force-rivalry"><span class="badge-dot"></span>Competitive Rivalry</span>
+            </div>
+            <p class="description">Limited organic growth opportunities forcing competitors into aggressive market share battles and intensifying head-to-head competition.</p>
+            <p class="evidence">Industry growth rate slowed to 2.1% vs. 8.5% five years ago; 6 major players competing for stagnant demand.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Digital Disruption</span>
+              <span class="force-badge force-substitutes"><span class="badge-dot"></span>Threat of Substitutes</span>
+            </div>
+            <p class="description">Technology-driven alternatives emerging that fundamentally change how customers solve the underlying problem.</p>
+            <p class="evidence">SaaS alternatives captured 18% of traditional market in 2 years; AI-powered tools reducing need for conventional services.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- MEDIUM IMPACT -->
+      <section class="swim-lane lane-medium">
+        <div class="lane-header">
+          <div class="lane-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <span class="lane-title">Medium Impact</span>
+          <span class="lane-count">4 factors</span>
+        </div>
+        <div class="lane-body">
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Capital Requirements</span>
+              <span class="force-badge force-entrants"><span class="badge-dot"></span>New Entrants</span>
+            </div>
+            <p class="description">Significant upfront investment needed to enter the market, creating a meaningful but not insurmountable barrier to entry.</p>
+            <p class="evidence">Estimated $5-10M initial investment for viable market entry; however, venture funding readily available in the sector.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Brand Loyalty Barriers</span>
+              <span class="force-badge force-entrants"><span class="badge-dot"></span>New Entrants</span>
+            </div>
+            <p class="description">Established brands benefit from customer loyalty and recognition, requiring new entrants to invest heavily in marketing and trust-building.</p>
+            <p class="evidence">Brand-aware customers show 40% higher retention; new entrants spend 3x more on customer acquisition than incumbents.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Concentrated Supply Base</span>
+              <span class="force-badge force-supplier"><span class="badge-dot"></span>Supplier Power</span>
+            </div>
+            <p class="description">A small number of key suppliers dominate critical input markets, giving them moderate leverage over pricing and terms.</p>
+            <p class="evidence">Three suppliers control 70% of key component market; lead times increased 25% in the past year.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Feature Differentiation</span>
+              <span class="force-badge force-rivalry"><span class="badge-dot"></span>Competitive Rivalry</span>
+            </div>
+            <p class="description">Products becoming increasingly commoditized as feature parity is reached, reducing the ability to differentiate on functionality alone.</p>
+            <p class="evidence">Feature overlap between top 5 products exceeds 85%; NPS scores converging across competitors.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- LOW IMPACT -->
+      <section class="swim-lane lane-low">
+        <div class="lane-header">
+          <div class="lane-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M8 12h8"/></svg>
+          </div>
+          <span class="lane-title">Low Impact</span>
+          <span class="lane-count">3 factors</span>
+        </div>
+        <div class="lane-body">
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Regulatory Barriers</span>
+              <span class="force-badge force-entrants"><span class="badge-dot"></span>New Entrants</span>
+            </div>
+            <p class="description">Some licensing requirements exist but are manageable for well-resourced entrants, providing only a minor deterrent.</p>
+            <p class="evidence">Licensing process takes 3-6 months; compliance costs represent less than 2% of first-year operating budget.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">Alternative Materials</span>
+              <span class="force-badge force-supplier"><span class="badge-dot"></span>Supplier Power</span>
+            </div>
+            <p class="description">Some substitute inputs are available that can partially offset supplier concentration, limiting their pricing power.</p>
+            <p class="evidence">Two alternative material sources identified; switching feasible for 30% of input requirements with minor quality trade-offs.</p>
+          </div>
+
+          <div class="factor-card lane-border">
+            <div class="card-top">
+              <span class="factor-title">DIY Solutions</span>
+              <span class="force-badge force-substitutes"><span class="badge-dot"></span>Threat of Substitutes</span>
+            </div>
+            <p class="description">Limited self-service alternatives exist but lack the sophistication needed for most customer segments.</p>
+            <p class="evidence">DIY adoption limited to 8% of market; primarily among smallest customer segment with simplest needs.</p>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="sidebar">
+
+      <!-- Force Intensity -->
+      <div class="sidebar-card">
+        <div class="card-label">Force Intensity</div>
+        <div class="intensity-list">
+          <div class="intensity-item level-high">
+            <div class="item-top">
+              <span class="force-name">Competitive Rivalry</span>
+              <span class="force-level">High</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 88%"></div>
+            </div>
+          </div>
+          <div class="intensity-item level-high">
+            <div class="item-top">
+              <span class="force-name">Buyer Power</span>
+              <span class="force-level">High</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 82%"></div>
+            </div>
+          </div>
+          <div class="intensity-item level-medium">
+            <div class="item-top">
+              <span class="force-name">Threat of New Entrants</span>
+              <span class="force-level">Medium</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 52%"></div>
+            </div>
+          </div>
+          <div class="intensity-item level-medium">
+            <div class="item-top">
+              <span class="force-name">Threat of Substitutes</span>
+              <span class="force-level">Medium</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 48%"></div>
+            </div>
+          </div>
+          <div class="intensity-item level-medium">
+            <div class="item-top">
+              <span class="force-name">Supplier Power</span>
+              <span class="force-level">Medium</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 42%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Factor Distribution -->
+      <div class="sidebar-card">
+        <div class="card-label">Factors by Force</div>
+        <div class="distribution-list">
+          <div class="distribution-item">
+            <span class="dist-dot" style="background: #8b5cf6;"></span>
+            <span class="dist-name">Competitive Rivalry</span>
+            <span class="dist-count">3</span>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width: 100%; background: #8b5cf6;"></div>
+            </div>
+          </div>
+          <div class="distribution-item">
+            <span class="dist-dot" style="background: #14b8a6;"></span>
+            <span class="dist-name">New Entrants</span>
+            <span class="dist-count">3</span>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width: 100%; background: #14b8a6;"></div>
+            </div>
+          </div>
+          <div class="distribution-item">
+            <span class="dist-dot" style="background: #3b82f6;"></span>
+            <span class="dist-name">Buyer Power</span>
+            <span class="dist-count">2</span>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width: 66%; background: #3b82f6;"></div>
+            </div>
+          </div>
+          <div class="distribution-item">
+            <span class="dist-dot" style="background: #ec4899;"></span>
+            <span class="dist-name">Substitutes</span>
+            <span class="dist-count">2</span>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width: 66%; background: #ec4899;"></div>
+            </div>
+          </div>
+          <div class="distribution-item">
+            <span class="dist-dot" style="background: #f97316;"></span>
+            <span class="dist-name">Supplier Power</span>
+            <span class="dist-count">2</span>
+            <div class="dist-bar-wrap">
+              <div class="dist-bar" style="width: 66%; background: #f97316;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- Overall Assessment -->
+  <section class="assessment-card">
+    <div class="assessment-label">Overall Assessment</div>
+    <h3 class="assessment-title">Competitive Landscape Summary</h3>
+    <p class="assessment-text">The competitive landscape shows significant pressure from direct rivalry and buyer power, while moderate barriers to entry and supplier relationships provide some strategic stability. High-impact factors are concentrated in competitive rivalry and buyer power forces, indicating that pricing strategy and customer retention should be top strategic priorities. The emergence of digital substitutes warrants monitoring as a potential escalating threat.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <span>Porter's Five Forces &mdash; Impact Matrix View</span>
+    <span>Concept B &middot; Design Mockup &middot; Sample Data</span>
+  </footer>
+
+</body>
+</html>

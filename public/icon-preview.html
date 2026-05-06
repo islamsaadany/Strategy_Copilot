@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forefront Icon Options</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #0F2C69;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .icon-container {
+            width: 56px;
+            height: 56px;
+            background: #0F2C69;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 44, 105, 0.3);
+        }
+        .icon-container svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+        .option-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #0F2C69;
+            background: #e0e7ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .option-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .option-desc {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .preview-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .preview-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .preview-sizes {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .size-item {
+            text-align: center;
+        }
+        .size-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+        .icon-lg {
+            width: 48px;
+            height: 48px;
+            background: #0F2C69;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-lg svg {
+            width: 28px;
+            height: 28px;
+            color: white;
+        }
+        .icon-md {
+            width: 36px;
+            height: 36px;
+            background: #0F2C69;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-md svg {
+            width: 20px;
+            height: 20px;
+            color: white;
+        }
+        .icon-sm {
+            width: 24px;
+            height: 24px;
+            background: #0F2C69;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-sm svg {
+            width: 14px;
+            height: 14px;
+            color: white;
+        }
+        .header-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .header-text h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .header-text p {
+            font-size: 0.65rem;
+            color: #94a3b8;
+        }
+        .sidebar-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1e293b;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+        .sidebar-preview .icon-md {
+            background: #0F2C69;
+        }
+        .sidebar-text h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+        }
+        .sidebar-text p {
+            font-size: 0.6rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .recommended {
+            border: 3px solid #0F2C69;
+            position: relative;
+        }
+        .recommended::before {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0F2C69;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Forefront Icon Options</h1>
+        <p class="subtitle">Select the icon that best represents Strategy Copilot</p>
+
+        <div class="grid">
+            <!-- Option 1: Arrow F (Current) -->
+            <div class="card recommended">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                            <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 1</span>
+                        <h2 class="option-title">Arrow F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    A bold "F" with a forward-pointing arrow. Represents <strong>forward thinking</strong>,
+                    <strong>progress</strong>, and <strong>strategic direction</strong>. The arrow suggests
+                    moving ahead with purpose.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                                    <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                                    <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                                    <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                                <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 4h12v3H9v4h7v3H9v6H6V4z"/>
+                                <path d="M16 8l4 4-4 4v-3h-3v-2h3V8z" opacity="0.7"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 2: Compass F -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                            <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                            <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 2</span>
+                        <h2 class="option-title">Compass F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    An "F" combined with a compass element. Represents <strong>strategic navigation</strong>,
+                    <strong>guidance</strong>, and <strong>finding direction</strong>. Perfect for a planning tool.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                                    <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                                    <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                                    <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                                    <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                                    <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                                    <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                                <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                                <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 4h11v3H8v4h6v3H8v6H5V4z"/>
+                                <path d="M16 12a4 4 0 100-8 4 4 0 000 8z" opacity="0.3"/>
+                                <path d="M16 5l1.5 3 1.5-3-3 1.5L16 5zm0 6l-1.5-3-1.5 3 3-1.5L16 11z"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 3: Upward F -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                            <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 3</span>
+                        <h2 class="option-title">Upward F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    An "F" with an upward arrow on top. Represents <strong>growth</strong>,
+                    <strong>improvement</strong>, and <strong>ascending to new heights</strong>.
+                    Shows ambition and upward trajectory.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                                    <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                                    <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                                    <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                                <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 6h12v2.5H9v3.5h7v2.5H9v5.5H6V6z"/>
+                                <path d="M12 2l4 4h-3v3h-2V6H8l4-4z" opacity="0.7"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 4: Network F -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                            <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                            <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                            <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                            <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 4</span>
+                        <h2 class="option-title">Network F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    An "F" with connected nodes. Represents <strong>strategic connections</strong>,
+                    <strong>planning networks</strong>, and <strong>interconnected goals</strong>.
+                    Shows how strategy connects different elements.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                                    <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                                    <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                                    <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                                    <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                                    <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                                    <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                                    <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                                    <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                                    <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                                    <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                                    <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                                    <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                                <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                                <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                                <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                                <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 4h10v3H7v4h5v3H7v6H4V4z"/>
+                                <circle cx="17" cy="6" r="2.5" opacity="0.9"/>
+                                <circle cx="20" cy="12" r="2" opacity="0.7"/>
+                                <circle cx="17" cy="18" r="2.5" opacity="0.9"/>
+                                <path d="M17 8.5v7M17 6l3 6-3 6" stroke="currentColor" stroke-width="1" fill="none" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 5: Beacon F -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                            <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                            <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 5</span>
+                        <h2 class="option-title">Beacon F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    An "F" with radiating beacon lines. Represents <strong>guidance</strong>,
+                    <strong>illumination</strong>, and <strong>leading the way</strong>.
+                    Like a lighthouse guiding strategic decisions.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                                    <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                                    <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                                    <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                                    <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                                    <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                                    <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                                <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                                <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M5 6h10v2.5H8v3h5v2.5H8v6H5V6z"/>
+                                <path d="M16 4l3 6-3 6V4z" opacity="0.9"/>
+                                <path d="M19 7l2 3-2 3V7z" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 6: Simple Bold F -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-container">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="option-number">Option 6</span>
+                        <h2 class="option-title">Bold F</h2>
+                    </div>
+                </div>
+                <p class="option-desc">
+                    A clean, bold "F" with no extra elements. Represents <strong>simplicity</strong>,
+                    <strong>confidence</strong>, and <strong>clarity</strong>.
+                    Classic and timeless, works at any size.
+                </p>
+                <div class="preview-section">
+                    <div class="preview-label">Size Variations</div>
+                    <div class="preview-sizes">
+                        <div class="size-item">
+                            <div class="icon-lg">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">48px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-md">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">36px</div>
+                        </div>
+                        <div class="size-item">
+                            <div class="icon-sm">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                                </svg>
+                            </div>
+                            <div class="size-label">24px</div>
+                        </div>
+                    </div>
+                    <div class="header-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                            </svg>
+                        </div>
+                        <div class="header-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-preview">
+                        <div class="icon-md">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 4h12v3.5H10v3h6v3.5h-6v6H6V4z"/>
+                            </svg>
+                        </div>
+                        <div class="sidebar-text">
+                            <h3>FOREFRONT</h3>
+                            <p>Strategy Copilot</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Select your preferred icon and let me know the option number.</p>
+        </footer>
+    </div>
+</body>
+</html>

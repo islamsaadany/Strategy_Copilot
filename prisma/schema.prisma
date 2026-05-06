@@ -1,0 +1,1201 @@
+// Strategic Planning Application - Prisma Schema
+
+generator client {
+  // Use the standard provider for maximum compatibility
+  provider = "prisma-client-js"
+
+  // REQUIRED in Prisma 7: Custom output path for the generated client
+  output = "../generated/client"
+
+  // ESSENTIAL for Vercel: Ensures the correct engine is available for the Node runtime
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================
+// AUTHENTICATION & USERS
+// ============================================
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  firstName    String?
+  lastName     String?
+  name         String? // Full name (computed from firstName + lastName, or from OAuth)
+  passwordHash String? // Null for OAuth-only users
+  image        String? // Profile picture URL
+  company      String?
+  jobTitle     String?
+
+  // Platform Role & Status (global privileges)
+  platformRole PlatformRole @default(USER)
+  status       UserStatus   @default(REGISTERED)
+
+  // Legacy role field - kept for backward compatibility during migration
+  // TODO: Remove after all code is updated to use platformRole
+  role UserRole @default(PROJECT_LEAD)
+
+  // Email verification
+  emailVerified DateTime?
+
+  // Password reset
+  resetToken        String?   @unique
+  resetTokenExpires DateTime?
+
+  // Force password change (for temp passwords)
+  mustChangePassword Boolean @default(false)
+
+  // Two-Factor Authentication (Optional)
+  twoFactorEnabled Boolean @default(false)
+
+  // 2FA Security Tip Notification
+  twoFactorTipDismissed   Boolean   @default(false) // User dismissed the "enable 2FA" tip
+  twoFactorTipDismissedAt DateTime? // When they dismissed it
+
+  // Workspace preferences
+  defaultWorkspaceId String? // User's default workspace for landing page
+  defaultWorkspace   Workspace? @relation("DefaultWorkspace", fields: [defaultWorkspaceId], references: [id], onDelete: SetNull)
+  filterPreferences  Json? // {showMyProjects: boolean, showArchived: boolean}
+
+  // Timestamps
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  approvedAt DateTime?
+  approvedBy String? // Admin user ID who approved
+
+  // Relations
+  accounts                 Account[]
+  sessions                 Session[]
+  ownedProjects            Project[]             @relation("ProjectOwner")
+  projectMemberships       ProjectMember[]
+  sentInvitations          ProjectInvitation[]   @relation("InvitationSender")
+  receivedInvitations      ProjectInvitation[]   @relation("InvitationRecipient")
+  activityLogs             ActivityLog[]
+  aiInstructions           AIInstruction[] // AI instruction versions created by this user
+  feedbackSubmitted        FeedbackSubmission[]  @relation("FeedbackSubmitter")
+  feedbackAssigned         FeedbackSubmission[]  @relation("FeedbackAssignee")
+  trustedDevices           TrustedDevice[]
+  createdWorkspaces        Workspace[]           @relation("WorkspaceCreator")
+  workspaceMemberships     WorkspaceMember[]
+  sentWorkspaceInvites     WorkspaceInvitation[] @relation("WorkspaceInviteSender")
+  receivedWorkspaceInvites WorkspaceInvitation[] @relation("WorkspaceInviteRecipient")
+
+  @@index([email])
+  @@index([status])
+  @@index([defaultWorkspaceId])
+}
+
+// Platform-level roles (global privileges across the platform)
+enum PlatformRole {
+  SUPER_USER // Full platform control - AI instructions, features log, all admin
+  PLATFORM_ADMIN // User management only - approve users, view all users
+  USER // Regular user - no special platform privileges
+}
+
+// Legacy enum - kept for backward compatibility during migration
+// TODO: Remove after migration is complete
+enum UserRole {
+  SUPER_USER // Maps to PlatformRole.SUPER_USER
+  PROJECT_LEAD // Maps to PlatformRole.USER
+  PROJECT_SUPPORT // Maps to PlatformRole.USER
+}
+
+enum UserStatus {
+  REGISTERED // Just registered, email not verified
+  VERIFIED // Email verified, awaiting admin approval
+  ACTIVE // Approved and can access platform
+  SUSPENDED // Temporarily disabled
+  DEACTIVATED // Permanently disabled
+}
+
+// NextAuth.js Account model (for OAuth providers)
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String // 'google', 'linkedin', 'credentials'
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+// NextAuth.js Session model
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// NextAuth.js Verification Token (for email verification)
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Two-Factor Authentication OTP
+model TwoFactorOTP {
+  id        String   @id @default(uuid())
+  userId    String
+  code      String // 6-digit OTP code
+  expiresAt DateTime // OTP expiration (typically 10 minutes)
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, code])
+  @@index([expiresAt])
+}
+
+// Trusted Device for 2FA (skip OTP on remembered devices)
+model TrustedDevice {
+  id         String   @id @default(uuid())
+  userId     String
+  token      String   @unique // Random token stored in cookie
+  deviceName String? // User-friendly name (e.g., "Chrome on Windows")
+  userAgent  String?  @db.Text // Full user agent for identification
+  ipAddress  String? // IP address when device was trusted
+  lastUsedAt DateTime @default(now()) // Last time this device was used
+  expiresAt  DateTime // Trust expiration (30 days from creation)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+// ============================================
+// WORKSPACES
+// ============================================
+
+model Workspace {
+  id          String    @id @default(uuid())
+  name        String
+  description String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  archivedAt  DateTime? // Soft delete - null means active
+
+  // Workspace-level settings
+  maxProjectsPerUser Int      @default(0) // Max projects each user can create (0 = unlimited)
+  allowedPhases      String[] @default(["foundation", "analysis", "strategy", "plans"]) // Phases users can access
+
+  // Creator (user who created this workspace)
+  createdById String
+  createdBy   User   @relation("WorkspaceCreator", fields: [createdById], references: [id])
+
+  // Relations
+  members          WorkspaceMember[]
+  invitations      WorkspaceInvitation[]
+  projects         Project[]
+  usersWithDefault User[]                @relation("DefaultWorkspace") // Users who have this as default
+
+  @@index([createdById])
+  @@index([archivedAt])
+}
+
+// Workspace membership (links users to workspaces with roles)
+model WorkspaceMember {
+  id          String        @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(PROJECT_LEAD)
+  joinedAt    DateTime      @default(now())
+  addedBy     String? // User ID who added this member (null if self-created workspace)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// Workspace-level roles (per-workspace permissions)
+enum WorkspaceRole {
+  WORKSPACE_ADMIN // Full control of workspace - manage users, settings, all projects
+  PROJECT_LEAD // Create/manage own projects, see visible projects (read-only)
+  PROJECT_SUPPORT // Assist on invited projects only
+}
+
+// Workspace invitation tracking
+model WorkspaceInvitation {
+  id          String           @id @default(uuid())
+  workspaceId String
+  email       String // Email of invitee
+  senderId    String // User who sent invitation
+  recipientId String? // User ID if already registered
+  role        WorkspaceRole    @default(PROJECT_LEAD) // Role to assign when accepted
+  status      InvitationStatus @default(PENDING)
+  token       String           @unique @default(uuid()) // For invitation link
+  expiresAt   DateTime
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sender    User      @relation("WorkspaceInviteSender", fields: [senderId], references: [id])
+  recipient User?     @relation("WorkspaceInviteRecipient", fields: [recipientId], references: [id])
+
+  @@index([workspaceId])
+  @@index([email])
+  @@index([token])
+}
+
+// ============================================
+// PROJECT MEMBERSHIP
+// ============================================
+
+// Project membership (links users to projects with roles)
+model ProjectMember {
+  id        String      @id @default(uuid())
+  projectId String
+  userId    String
+  role      ProjectRole @default(SUPPORT)
+  addedAt   DateTime    @default(now())
+  addedBy   String? // User ID who added this member
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+}
+
+enum ProjectRole {
+  OWNER // Lead consultant who created/owns project
+  SUPPORT // Support consultant invited to help
+}
+
+// Project invitation tracking
+model ProjectInvitation {
+  id          String           @id @default(uuid())
+  projectId   String
+  email       String // Email of invitee
+  senderId    String // User who sent invitation
+  recipientId String? // User ID if already registered
+  status      InvitationStatus @default(PENDING)
+  token       String           @unique @default(uuid()) // For invitation link
+  expiresAt   DateTime
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sender    User    @relation("InvitationSender", fields: [senderId], references: [id])
+  recipient User?   @relation("InvitationRecipient", fields: [recipientId], references: [id])
+
+  @@index([projectId])
+  @@index([email])
+  @@index([token])
+}
+
+enum InvitationStatus {
+  PENDING // Sent, awaiting response
+  ACCEPTED // User registered/joined
+  EXPIRED // Past expiration date
+  CANCELLED // Sender cancelled
+}
+
+// ============================================
+// CORE MODELS
+// ============================================
+
+model Project {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  status      String    @default("active") // active, archived, completed (legacy field)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  archivedAt  DateTime? // Soft delete - null means active
+
+  // Workspace (required - every project belongs to a workspace)
+  workspaceId String? // Nullable during migration, will be required after
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  // Owner (Lead Consultant who created the project)
+  ownerId String?
+  owner   User?   @relation("ProjectOwner", fields: [ownerId], references: [id])
+
+  // Visibility settings
+  isVisibleToLeads Boolean @default(false) // If true, other PROJECT_LEADs can view (read-only)
+
+  // Onboarding & Foundation
+  onboardingCompleted   Boolean @default(false) // True after completing platform explainer
+  targetYear            String? @default("202X") // For "By end of 202X" field in Foundation
+  foundationSourceMode  String? // 'expert' | 'guided' | null (not started yet)
+
+  // Relations
+  members                        ProjectMember[]
+  invitations                    ProjectInvitation[]
+  guidedSessions                 GuidedSession[] // Copilot guided sessions (Foundation)
+  swotGuidedSessions             SwotGuidedSession[] // Copilot guided sessions (SWOT)
+  foundationIterations           FoundationIteration[]
+  foundationDraftVersions        FoundationDraftVersion[]
+  foundationActive               FoundationActive?
+  foundationComponentVersions    FoundationComponentVersion[]
+  uploadedFiles                  UploadedFile[]
+  swotIterations                 SwotIteration[] // Legacy
+  generalSwotIterations          GeneralSwotIteration[] // General SWOT (S, W, O, T)
+  departmentSwotIterations       DepartmentSwotIteration[] // Department SWOT (S, W per dept)
+  microAnalysisIterations        MicroAnalysisIteration[] // Porter's 5 Forces
+  macroAnalysisIterations        MacroAnalysisIteration[] // DESTEP Analysis
+  corporateStrategyIterations    CorporateStrategyIteration[]
+  competitiveStrategyIterations  CompetitiveStrategyIteration[]
+  directionalStrategyIterations  DirectionalStrategyIteration[]
+  coreCapabilitiesIterations     CoreCapabilitiesIteration[]
+  strategicPillarsIterations     StrategicPillarsIteration[]
+  tacticalPlansIterations        TacticalPlansIteration[]
+  corporateObjectivesIterations  CorporateObjectivesIteration[]
+  functionalObjectivesIterations FunctionalObjectivesIteration[] // Functional (department-level) objectives
+  comments                       Comment[]
+  activityLogs                   ActivityLog[]
+  projectSettings                ProjectSettings?
+
+  @@index([ownerId])
+  @@index([workspaceId])
+  @@index([archivedAt])
+}
+
+// ============================================
+// COPILOT: GUIDED SESSIONS
+// ============================================
+
+// Guided Session for Copilot flow (questions-based input gathering)
+// Allows users to answer structured questions instead of uploading documents
+model GuidedSession {
+  id        String @id @default(uuid())
+  projectId String
+  phase     String // 'foundation' | 'analysis'
+  component String // 'who-we-are' | 'purpose' | 'winning-aspiration' | 'north-star' | 'core-values' | 'strengths' | 'weaknesses' | 'opportunities' | 'threats'
+
+  // Question & Answer data
+  // Structure: [{
+  //   id: string,
+  //   questionNumber: number,
+  //   questionText: string,
+  //   answer: string | null,
+  //   answeredAt: Date | null,
+  //   followUps: [{ question: string, answer: string, answeredAt: Date }]
+  // }]
+  questions Json
+
+  // Status tracking
+  status          String @default("in_progress") // 'in_progress' | 'completed'
+  currentQuestion Int    @default(0)
+
+  // Timestamps
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, phase, component])
+  @@index([projectId])
+  @@index([projectId, phase])
+}
+
+// ============================================
+// PHASE 1: STRATEGIC FOUNDATION
+// ============================================
+
+model FoundationIteration {
+  id                String   @id @default(uuid())
+  projectId         String
+  version           Int
+  whoWeAre          String?  @db.Text
+  purpose           String?  @db.Text
+  winningAspiration String?  @db.Text
+  northStar         String?  @db.Text
+  coreValues        String?  @db.Text
+  createdAt         DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model FoundationActive {
+  id                       String @id @default(uuid())
+  projectId                String @unique
+  whoWeAreVersion          Int    @default(0)
+  purposeVersion           Int    @default(0)
+  winningAspirationVersion Int    @default(0)
+  northStarVersion         Int    @default(0)
+  coreValuesVersion        Int    @default(0)
+  currentDraftVersion      Int    @default(1) // Track current draft version for left panel
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// Draft versions for the left panel (user's work history)
+model FoundationDraftVersion {
+  id                String   @id @default(uuid())
+  projectId         String
+  version           Int // 1, 2, 3... for draft checkpoints
+  whoWeAre          String?  @db.Text
+  purpose           String?  @db.Text
+  winningAspiration String?  @db.Text
+  northStar         String?  @db.Text
+  coreValues        String?  @db.Text
+  createdAt         DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// Per-component version history (independent version per foundation component)
+model FoundationComponentVersion {
+  id        String   @id @default(uuid())
+  projectId String
+  component String   // 'who-we-are', 'purpose', 'winning-aspiration', 'north-star', 'core-values'
+  version   Int      // 1-10 (max 10 versions per component)
+  content   String   @db.Text
+  source    String?  // 'copilot' | 'expert' | 'refine' | 'inline-edit' — how this version was created
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, component, version])
+  @@index([projectId, component])
+}
+
+// ============================================
+// PHASE 2: SITUATIONAL ANALYSIS
+// ============================================
+
+model UploadedFile {
+  id            String   @id @default(uuid())
+  projectId     String
+  fileName      String
+  fileType      String?
+  fileSize      BigInt?
+  blobUrl       String
+  extractedText String?  @db.Text
+  uploadDate    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// Legacy - kept for backward compatibility, new code uses GeneralSwotIteration and DepartmentSwotIteration
+model SwotIteration {
+  id             String   @id @default(uuid())
+  projectId      String
+  version        Int
+  strengths      Json? // Array of {title, description, evidence}
+  weaknesses     Json?
+  opportunities  Json?
+  threats        Json?
+  departmentSwot Json? // {departmentId: {strengths: [], weaknesses: []}} - Department-level analysis
+  createdAt      DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// General SWOT Analysis (S, W, O, T) - Organization-wide
+model GeneralSwotIteration {
+  id            String   @id @default(uuid())
+  projectId     String
+  version       Int
+  strengths     Json? // Array of {title, description, evidence}
+  weaknesses    Json?
+  opportunities Json?
+  threats       Json?
+  createdAt     DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// Department-Level SWOT Analysis (S, W only per department)
+model DepartmentSwotIteration {
+  id             String   @id @default(uuid())
+  projectId      String
+  version        Int
+  departmentSwot Json? // {departmentId: {strengths: [], weaknesses: []}}
+  createdAt      DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// Porter's 5 Forces - Micro Analysis
+model MicroAnalysisIteration {
+  id                  String   @id @default(uuid())
+  projectId           String
+  version             Int
+  // Porter's 5 Forces categories - each stores factors with title, description, impact level
+  competitiveRivalry  Json? // [{title, description, impactLevel: 'high'|'medium'|'low', evidence}]
+  threatOfNewEntrants Json? // New market entrants
+  threatOfSubstitutes Json? // Substitute products/services
+  supplierPower       Json? // Bargaining power of suppliers
+  buyerPower          Json? // Bargaining power of buyers
+  // Q&A conversation history for generating factors
+  conversationHistory Json? // [{role: 'assistant'|'user', content: string, timestamp: string}]
+  // Summary of analysis
+  overallAssessment   String?  @db.Text
+  createdAt           DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// DESTEP - Macro Analysis
+model MacroAnalysisIteration {
+  id                  String   @id @default(uuid())
+  projectId           String
+  version             Int
+  // DESTEP categories - each stores factors with title, description, trend direction
+  demographic         Json? // [{title, description, trend: 'increasing'|'stable'|'decreasing', timeframe, evidence}]
+  economic            Json? // Economic factors
+  social              Json? // Social/cultural factors
+  technological       Json? // Technology trends
+  environmental       Json? // Environmental/ecological factors
+  political           Json? // Political/legal factors
+  // Q&A conversation history for generating factors
+  conversationHistory Json? // [{role: 'assistant'|'user', content: string, timestamp: string}]
+  // Summary of analysis
+  overallAssessment   String?  @db.Text
+  createdAt           DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// SWOT Guided Session (Copilot flow for General SWOT)
+// Allows users to answer structured questions for each SWOT category (S/W/O/T)
+// Instead of or in addition to uploading documents
+model SwotGuidedSession {
+  id        String @id @default(uuid())
+  projectId String
+  category  String // 'strengths' | 'weaknesses' | 'opportunities' | 'threats'
+
+  // Question & Answer data
+  // Structure: [{
+  //   id: string,
+  //   question: string,
+  //   answer: string | null,
+  //   answeredAt: Date | null,
+  //   followUps: [{ question: string, answer: string, answeredAt: Date }]
+  // }]
+  questions Json
+
+  // Status tracking
+  status          String @default("not_started") // 'not_started' | 'in_progress' | 'completed'
+  currentQuestion Int    @default(0)
+
+  // Foundation context snapshot (for AI personalization of questions)
+  foundationContext Json?
+
+  // Timestamps
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, category])
+  @@index([projectId])
+}
+
+// ============================================
+// PHASE 3: STRATEGY SELECTION
+// ============================================
+
+model CorporateStrategyIteration {
+  id        String @id @default(uuid())
+  projectId String
+  version   Int
+
+  // SWOT item scores with AI rationale
+  strengthScores    Json? // [{item: string, score: 1-4, rationale: string}]
+  weaknessScores    Json? // [{item: string, score: 1-4, rationale: string}]
+  opportunityScores Json? // [{item: string, score: 1-4, rationale: string}]
+  threatScores      Json? // [{item: string, score: 1-4, rationale: string}]
+
+  // Calculated averages
+  strengthsAvg     Float?
+  weaknessesAvg    Float?
+  opportunitiesAvg Float?
+  threatsAvg       Float?
+
+  // Final IFE/EFE scores
+  ifeScore Float?
+  efeScore Float?
+
+  // IE Matrix result
+  selectedZone       String? // grow_build, hold_maintain, harvest_divest
+  selectedVariation  String? // e.g., "Invest, Scale, Innovate"
+  strategicMindset   String? @db.Text
+  recommendedActions String? @db.Text
+  finalBriefing      String? @db.Text
+
+  // Workflow state
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model CompetitiveStrategyIteration {
+  id        String @id @default(uuid())
+  projectId String
+  version   Int
+
+  // Value Discipline Assessment data
+  externalRankings Json? // {factorId: {btc: '1st'|'2nd'|'3rd'|'na'|null, bts: ..., bp: ...}}
+  internalRankings Json? // Same structure as external
+
+  // Calculated results
+  externalTotals    Json? // {btc: %, bts: %, bp: %, total: number}
+  internalTotals    Json? // Same structure
+  externalDirection Json? // ['BTC'] or ['BTS', 'BP'] for ties
+  internalDirection Json? // Same structure
+  externalGap       Float? // Gap percentage
+  internalGap       Float? // Gap percentage
+  isAligned         Boolean? // Whether external and internal align
+  alignmentMessage  String?  @db.Text
+
+  // Legacy fields (kept for backward compatibility)
+  disciplineTitle     String?
+  disciplineReasoning String? @db.Text
+  valueProposition    Json? // Array of {element, description, kpis: []}
+
+  // Workflow state
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model DirectionalStrategyIteration {
+  id        String @id @default(uuid())
+  projectId String
+  version   Int
+
+  // Phase tracking
+  currentPhase    String? // 'identification' | 'case_building' | 'scoring' | 'mapping'
+  completedPhases Json? // Array of completed phase names
+
+  // Phase 1: Identification
+  directions Json? // Array of Direction objects with evidence
+
+  // Phase 2: Case Building
+  cases Json? // Array of DirectionCase objects
+
+  // Phase 3: Scoring
+  scores             Json? // Array of DirectionScore objects
+  selectedForMapping Json? // Array of direction IDs selected for mapping (in order)
+
+  // Phase 4: Mapping & Estimation
+  mappings Json? // Array of DirectionMapping objects with year tactics
+
+  // Phase 5: Themes
+  themes Json? // { year1: { theme, directions[] }, year2: ..., year3: ... }
+
+  // Legacy fields (kept for backward compatibility)
+  directionCases   Json? // Old: Array of direction case objects
+  scoringTable     Json? // Old: {directions: [{name, urgency, importance, ease, rank}]}
+  yearDistribution Json? // Old: {year1: [], year2: [], year3: []}
+  year1Summary     String? @db.Text
+  year1Targets     Json? // Old: Array of target objects
+
+  // Workflow state
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model CoreCapabilitiesIteration {
+  id           String   @id @default(uuid())
+  projectId    String
+  version      Int
+  // Array of CoreCapability objects:
+  // {
+  //   id: string,
+  //   name: string,
+  //   description: string,
+  //   keyMeasures: string[],        // Mixed quantitative & qualitative targets
+  //   keyTactics: string[],         // Actions to achieve measures
+  //   responsibleFunction: string,  // Department from settings
+  //   rationale: {
+  //     strategiesEnabled: string[],   // Which strategies this enables
+  //     weaknessesAddressed: string[]  // Which weaknesses/hindering factors this addresses
+  //   }
+  // }
+  capabilities Json?
+  createdAt    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model StrategicPillarsIteration {
+  id                String    @id @default(uuid())
+  projectId         String
+  version           Int
+  // Simplified competitive discipline result:
+  // { discipline: string, reasoning: string[], valueProposition: { targetCustomer, needs, uniqueValue, keyDifferentiators } }
+  competitiveResult Json?
+  // Array of strategic pillars:
+  // {
+  //   id: string,
+  //   name: string,              // Verb + Domain (e.g., "Strengthen Core Operations")
+  //   scope: string,             // What this pillar covers
+  //   shiftStatement: string,    // "From X to Y" transformation
+  //   swotEvidence: { strengths: string[], weaknesses: string[], opportunities: string[], threats: string[] },
+  //   yearAllocation: { year1: boolean, year2: boolean, year3: boolean },
+  //   tactics: { year1: string[], year2: string[], year3: string[] }
+  // }
+  pillars           Json?
+  // Coherence check result:
+  // { swotCoverage: { score: number, covered: string[], uncovered: string[] }, foundationAlignment: { score: number, aligned: string[], gaps: string[] }, overallScore: number }
+  coherenceResult   Json?
+  currentStep       String?   // Workflow state: 'competitive' | 'pillars' | 'allocation' | 'tactics' | 'coherence'
+  confirmedAt       DateTime?
+  createdAt         DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// ============================================
+// PHASE 4: OBJECTIVES & PLANS
+// ============================================
+
+model TacticalPlansIteration {
+  id        String   @id @default(uuid())
+  projectId String
+  version   Int
+  plans     Json? // Array of {direction, initiatives: []}
+  reasoning String?  @db.Text
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+model CorporateObjectivesIteration {
+  id         String   @id @default(uuid())
+  projectId  String
+  version    Int
+  format     String?  @default("smart") // 'smart', 'bsc', or 'okr'
+  objectives Json? // Array of objectives in the selected format
+  reasoning  String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// Functional (Department-Level) Objectives
+model FunctionalObjectivesIteration {
+  id                   String   @id @default(uuid())
+  projectId            String
+  version              Int
+  format               String?  @default("smart") // 'smart', 'bsc', or 'okr'
+  // JSON structure:
+  // {
+  //   [departmentId]: {
+  //     departmentName: string,
+  //     objectives: SmartObjective[] | BscObjective[] | OkrObjective[],
+  //     initiatives: {
+  //       id: string,
+  //       name: string,
+  //       description: string,
+  //       source: {
+  //         type: 'direction_tactic' | 'swot_strength' | 'swot_weakness' | 'competitive_strategy',
+  //         reference: string,  // The specific item text
+  //         sourceId?: string   // Reference ID if applicable
+  //       },
+  //       priority: 'High' | 'Medium' | 'Low',
+  //       timeline: string,
+  //       owner: string
+  //     }[]
+  //   }
+  // }
+  functionalObjectives Json?
+  reasoning            String?  @db.Text
+  createdAt            DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, version])
+}
+
+// ============================================
+// SETTINGS & CONFIGURATION
+// ============================================
+
+model Settings {
+  id                  String   @id @default("global") // Singleton - only one global settings record
+  generalInstructions String?  @db.Text
+  phaseSettings       Json? // {foundation: {}, situational_analysis: {}, strategy_selection: {}, objectives_plans: {}}
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// Platform-level settings (global configuration for the entire platform)
+model PlatformSettings {
+  id String @id @default("platform") // Singleton - only one record
+
+  // Workspace limits
+  maxWorkspacesPerUser    Int @default(2) // Max workspaces a user can create
+  maxMembersPerWorkspace  Int @default(0) // 0 = unlimited
+  maxProjectsPerWorkspace Int @default(0) // 0 = unlimited
+
+  // User registration settings
+  requireAdminApproval Boolean  @default(true) // New users need approval
+  autoApproveDomains   String[] @default([]) // Email domains that auto-approve
+
+  // AI configuration (SUPER_USER only)
+  defaultAIModel   String @default("gemini-2.5-flash")
+  cacheDurationHrs Int    @default(24) // AI response cache duration in hours
+  maxTokens        Int    @default(4096)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Project-specific settings (overrides platform defaults)
+model ProjectSettings {
+  id        String @id @default(uuid())
+  projectId String @unique
+
+  // Company Info (from project creation)
+  companyName     String? // Company name
+  industry        String? // Industry (dropdown value)
+  companySize     String? // Company size (dropdown value)
+  whoWeAreAnswers Json? // 7 "Who We Are" questions answers
+
+  // Project Context
+  companyDescription String? @db.Text // Brief description for AI context
+  industryContext    String? @db.Text // Industry/sector specifics
+
+  // Output Preferences
+  language          String? @default("English") // Preferred output language
+  tone              String? @default("Professional") // Formal, Casual, Technical
+  customTerminology Json? // Array of custom terms to use
+
+  // Generation Preferences (Directional Strategy)
+  minDirections             Int?     @default(8)
+  maxDirections             Int?     @default(12)
+  includeInternalDirections Boolean? @default(true)
+
+  // Content Filters
+  topicsToEmphasize Json? // Array of topics to focus on
+  topicsToExclude   Json? // Array of topics to avoid
+
+  // Organization Structure (for Department-Level Analysis)
+  departments Json? // Array of {id, name, description} - departments for SWOT analysis
+
+  // Scoring Committee (for Multi-Person Scoring)
+  committeeMembers Json? // Array of {id, name, title} - committee members for scoring sessions
+
+  // Strategy Selection Mode
+  strategyMode    String? // 'guided' | 'expert' — persists user's chosen mode for strategy phase
+  strategySubMode String? // 'pillars' | 'expert' — new mode: pillars (guided) or expert (full framework)
+  expertSubMode   String? // 'ai' | 'manual' — when expert mode: AI-generated or manual entry
+
+  // Project-level preferred mode (persists across all phases)
+  preferredMode String? // 'guided' | 'expert' — once chosen, applies to Foundation, Analysis, Strategy
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// ============================================
+// AI RESPONSE CACHE
+// ============================================
+
+model AIResponseCache {
+  id        String   @id @default(uuid())
+  inputHash String   @unique // SHA-256 hash of input (endpoint + content)
+  endpoint  String // 'swot', 'foundation', 'corporate', etc.
+  projectId String? // Optional project reference
+  response  Json // The cached AI response
+  createdAt DateTime @default(now())
+  expiresAt DateTime // Cache expiration time
+
+  @@index([inputHash])
+  @@index([endpoint, projectId])
+  @@index([expiresAt])
+}
+
+// ============================================
+// COMMENTS SYSTEM
+// ============================================
+
+model Comment {
+  id          String   @id @default(uuid())
+  projectId   String
+  phase       String // 'foundation', 'swot', 'corporate_strategy', etc.
+  component   String? // Optional component name within phase
+  commentText String   @db.Text
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, phase])
+}
+
+// ============================================
+// ACTIVITY LOG
+// ============================================
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  projectId  String
+  userId     String
+  action     String // 'created', 'updated', 'deleted', 'generated', 'confirmed', 'uploaded'
+  targetType String // 'foundation', 'swot', 'strategy', 'file', 'comment', 'project'
+  targetId   String? // Optional ID of the specific item
+  targetName String? // Human-readable name of what changed
+  details    Json? // Additional context (optional)
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([userId])
+}
+
+// ============================================
+// AI INSTRUCTIONS (Editable by Super Users)
+// ============================================
+
+// AI Instructions with version history
+// - Each component can have multiple versions (rows)
+// - isActive=true marks the version currently synced to hardcoded .ts file
+// - Only one version per phase/component can be active at a time
+model AIInstruction {
+  id         String   @id @default(uuid())
+  phase      String // foundation, swot, corporate, competitive, directional, capabilities, tactical, objectives, functional
+  component  String // Component key within the phase (e.g., 'whoWeAre', 'purpose', 'strengths', 'general')
+  content    Json // The actual instruction content (structured JSON matching hardcoded format)
+  version    Int // Version number (1, 2, 3... per phase/component)
+  isActive   Boolean  @default(false) // TRUE = this version is synced to hardcoded .ts file
+  changeNote String   @db.Text // Required: reason for this change
+  createdBy  String // User ID who created this version
+  createdAt  DateTime @default(now())
+
+  // Relation to user who created this version
+  user User @relation(fields: [createdBy], references: [id])
+
+  // Unique constraint: only one version number per phase/component
+  @@unique([phase, component, version])
+  // Index for fast lookup of active version per component
+  @@index([phase, component, isActive])
+  @@index([createdBy])
+}
+
+// ============================================
+// FEEDBACK SYSTEM (Bugs, Enhancements, Ideas)
+// ============================================
+
+model FeedbackSubmission {
+  id          String       @id @default(uuid())
+  type        FeedbackType // BUG, ENHANCEMENT, IDEA
+  title       String // Brief summary
+  description String       @db.Text // Detailed description
+  page        String? // Page URL/name where submitted
+  projectId   String? // Project context (if applicable)
+  screenshots String[] // Screenshot URLs (multiple allowed)
+  browserInfo String? // Browser/device info for debugging
+
+  // Link to Feature Testing (for bugs created from failed tests)
+  featureId String? // FeatureTestingState ID (e.g., 'feedback-system')
+  feature   FeatureTestingState? @relation(fields: [featureId], references: [id])
+
+  // Status workflow
+  status   FeedbackStatus    @default(OPEN)
+  priority FeedbackPriority? // Set by admin
+
+  // Tracking
+  submittedBy    String // User ID
+  assignedTo     String? // Admin assigned to handle
+  resolvedAt     DateTime?
+  resolutionNote String?   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  submitter      User            @relation("FeedbackSubmitter", fields: [submittedBy], references: [id])
+  assignee       User?           @relation("FeedbackAssignee", fields: [assignedTo], references: [id])
+  dynamicFeature DynamicFeature? // Feature created when this item is resolved (for standalone items)
+
+  @@index([type, status])
+  @@index([submittedBy])
+  @@index([status])
+  @@index([featureId])
+}
+
+enum FeedbackType {
+  BUG // Something is broken
+  ENHANCEMENT // Improve existing feature
+  IDEA // New feature request
+}
+
+enum FeedbackStatus {
+  OPEN // Newly submitted
+  IN_PROGRESS // Being worked on
+  RESOLVED // Fixed/implemented
+  DECLINED // Won't fix/implement
+}
+
+enum FeedbackPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ============================================
+// FEATURE TESTING LOG (Admin Feature Tracking)
+// ============================================
+
+model FeatureTestingState {
+  id        String   @id // Feature ID from INITIAL_FEATURES (e.g., 'feedback-system')
+  tested    Boolean  @default(false)
+  status    String   @default("Not Tested") // 'Working', 'Bug Found', 'Needs Refinement', 'Not Tested'
+  notes     String?  @db.Text
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  // Relations
+  bugs    FeedbackSubmission[] // Bugs linked to this feature
+  history FeatureHistory[] // State change history
+
+  @@index([tested])
+  @@index([status])
+}
+
+// ============================================
+// FEATURE HISTORY (Audit Trail for Feature Lifecycle)
+// ============================================
+
+model FeatureHistory {
+  id        String @id @default(uuid())
+  featureId String // FeatureTestingState ID
+
+  // State change tracking
+  action     String // 'status_changed', 'bug_created', 'bug_resolved', 'notes_updated', 'sent_to_claude'
+  fromStatus String? // Previous status (null for creation)
+  toStatus   String? // New status
+
+  // Context
+  details String? @db.Text // Additional context (e.g., bug description, resolution notes)
+  bugId   String? // FeedbackSubmission ID if related to a bug
+
+  // Who made the change (null for system actions)
+  changedBy String? // User ID or 'system' or 'claude'
+
+  createdAt DateTime @default(now())
+
+  // Relations
+  feature FeatureTestingState @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@index([featureId, createdAt])
+  @@index([action])
+}
+
+// ============================================
+// DYNAMIC FEATURES (Auto-created from resolved bugs/enhancements/ideas)
+// ============================================
+
+model DynamicFeature {
+  id String @id @default(uuid())
+
+  // Feature info (mirrors INITIAL_FEATURES structure)
+  name          String
+  description   String   @db.Text
+  category      String // 'Foundation', 'Analysis', 'Strategy', 'Settings', 'UI', 'Chat', 'Export', 'Admin'
+  dateCreated   String // YYYY-MM-DD format
+  filesModified String[] // Array of file paths
+
+  // Testing state
+  tested Boolean @default(false)
+  status String  @default("Not Tested") // 'Working', 'Bug Found', 'Needs Refinement', 'Not Tested'
+  notes  String? @db.Text
+
+  // Source tracking (which feedback item created this feature)
+  sourceType String // 'BUG', 'ENHANCEMENT', 'IDEA'
+  sourceId   String // FeedbackSubmission ID
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  source FeedbackSubmission @relation(fields: [sourceId], references: [id])
+
+  @@unique([sourceId]) // One feature per feedback item
+  @@index([tested])
+  @@index([status])
+  @@index([sourceType])
+}

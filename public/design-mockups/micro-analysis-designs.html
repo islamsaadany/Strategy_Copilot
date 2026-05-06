@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Micro Analysis (Porter's 5 Forces) - Design Alternatives</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .design-section { scroll-margin-top: 20px; }
+  </style>
+</head>
+<body class="bg-slate-100">
+  <!-- Navigation -->
+  <nav class="sticky top-0 bg-white shadow-sm z-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <h1 class="text-xl font-bold text-slate-900 mb-3">Micro Analysis Design Alternatives</h1>
+      <div class="flex gap-3 flex-wrap">
+        <a href="#current" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium text-slate-700">Current Design</a>
+        <a href="#option1" class="px-4 py-2 bg-indigo-100 hover:bg-indigo-200 rounded-lg text-sm font-medium text-indigo-700">Option 1: Pentagon Visual</a>
+        <a href="#option2" class="px-4 py-2 bg-emerald-100 hover:bg-emerald-200 rounded-lg text-sm font-medium text-emerald-700">Option 2: Dashboard Cards</a>
+        <a href="#option3" class="px-4 py-2 bg-amber-100 hover:bg-amber-200 rounded-lg text-sm font-medium text-amber-700">Option 3: Two-Column Detail</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-16">
+
+    <!-- Current Design -->
+    <section id="current" class="design-section">
+      <div class="mb-6">
+        <span class="px-3 py-1 bg-slate-200 text-slate-700 rounded-full text-xs font-semibold uppercase">Current Design</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-3">3-Column Grid Layout</h2>
+        <p class="text-slate-600 mt-1">Current implementation with cards in a grid. Good but can feel crowded with multiple factors.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-slate-500">Version 0 - Generated Jan 29, 2026, 10:07 PM</span>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-xl">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            New Analysis
+          </button>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Card 1 -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-rose-50 border-b border-rose-100">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎯</span>
+                <h3 class="font-semibold text-slate-900">Competitive Rivalry</h3>
+                <span class="ml-auto px-2 py-0.5 bg-white rounded-full text-xs font-medium text-slate-600">2 factors</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Intensity of competition among existing competitors</p>
+            </div>
+            <div class="p-4 space-y-3 max-h-64 overflow-y-auto">
+              <div class="border border-slate-200 rounded-lg p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-medium text-slate-900 text-sm">High Number of Direct Competitors</h4>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-rose-100 text-rose-700">high</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">The market features several established players such as Engage, AB&Associates, and GICG.</p>
+                <p class="text-xs text-slate-400 mt-2 italic">Engage, AB&Associates, GICG</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-amber-50 border-b border-amber-100">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🚪</span>
+                <h3 class="font-semibold text-slate-900">Threat of New Entrants</h3>
+                <span class="ml-auto px-2 py-0.5 bg-white rounded-full text-xs font-medium text-slate-600">2 factors</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Ease with which new competitors can enter the market</p>
+            </div>
+            <div class="p-4 space-y-3 max-h-64 overflow-y-auto">
+              <div class="border border-slate-200 rounded-lg p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-medium text-slate-900 text-sm">Constant Influx of New Competitors</h4>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-rose-100 text-rose-700">high</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">The market regularly sees new companies attempting to enter.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-indigo-50 border-b border-indigo-100">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🔄</span>
+                <h3 class="font-semibold text-slate-900">Threat of Substitutes</h3>
+                <span class="ml-auto px-2 py-0.5 bg-white rounded-full text-xs font-medium text-slate-600">2 factors</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Availability of alternative products or services</p>
+            </div>
+            <div class="p-4 space-y-3 max-h-64 overflow-y-auto">
+              <div class="border border-slate-200 rounded-lg p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-medium text-slate-900 text-sm">Availability of In-house Solutions</h4>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-700">medium</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">Customers have the option to develop internal capabilities.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 1: Pentagon Visual -->
+    <section id="option1" class="design-section">
+      <div class="mb-6">
+        <span class="px-3 py-1 bg-indigo-200 text-indigo-800 rounded-full text-xs font-semibold uppercase">Option 1 - Recommended</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-3">Pentagon Visual + Expandable Details</h2>
+        <p class="text-slate-600 mt-1">Visual pentagon diagram showing force strength at a glance, with expandable sections below for details.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+              <button class="px-3 py-1.5 text-xs font-medium rounded-md bg-indigo-600 text-white">v0</button>
+            </div>
+            <span class="text-sm text-slate-500">Generated Jan 29, 2026</span>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-xl">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            New Analysis
+          </button>
+        </div>
+
+        <!-- Two Column: Pentagon + Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <!-- Pentagon Visualization -->
+          <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl p-8 flex items-center justify-center">
+            <div class="relative w-80 h-80">
+              <!-- Center -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-24 h-24 rounded-full bg-white shadow-lg flex flex-col items-center justify-center border-4 border-indigo-100">
+                  <span class="text-2xl font-bold text-indigo-600">3.2</span>
+                  <span class="text-[10px] text-slate-500 uppercase font-semibold">Overall</span>
+                </div>
+              </div>
+
+              <!-- Force Nodes -->
+              <!-- Top -->
+              <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2">
+                <div class="w-20 h-20 rounded-2xl bg-rose-500 text-white flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                  <span class="text-lg font-bold">4.5</span>
+                  <span class="text-[9px] uppercase font-medium">Rivalry</span>
+                </div>
+              </div>
+
+              <!-- Top Right -->
+              <div class="absolute top-1/4 right-0 translate-x-2">
+                <div class="w-20 h-20 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                  <span class="text-lg font-bold">3.8</span>
+                  <span class="text-[9px] uppercase font-medium text-center leading-tight">New<br>Entrants</span>
+                </div>
+              </div>
+
+              <!-- Bottom Right -->
+              <div class="absolute bottom-1/4 right-4">
+                <div class="w-20 h-20 rounded-2xl bg-indigo-500 text-white flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                  <span class="text-lg font-bold">2.5</span>
+                  <span class="text-[9px] uppercase font-medium">Substitutes</span>
+                </div>
+              </div>
+
+              <!-- Bottom Left -->
+              <div class="absolute bottom-1/4 left-4">
+                <div class="w-20 h-20 rounded-2xl bg-emerald-500 text-white flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                  <span class="text-lg font-bold">2.0</span>
+                  <span class="text-[9px] uppercase font-medium text-center leading-tight">Supplier<br>Power</span>
+                </div>
+              </div>
+
+              <!-- Top Left -->
+              <div class="absolute top-1/4 left-0 -translate-x-2">
+                <div class="w-20 h-20 rounded-2xl bg-blue-500 text-white flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform">
+                  <span class="text-lg font-bold">3.5</span>
+                  <span class="text-[9px] uppercase font-medium text-center leading-tight">Buyer<br>Power</span>
+                </div>
+              </div>
+
+              <!-- Connecting Lines (decorative) -->
+              <svg class="absolute inset-0 w-full h-full" style="z-index: -1;">
+                <polygon points="160,30 280,100 250,220 70,220 40,100" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="5,5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="space-y-4">
+            <h3 class="font-bold text-slate-900 text-lg">Force Summary</h3>
+
+            <!-- Force Bars -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="w-32 text-sm font-medium text-slate-700">Competitive Rivalry</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: 90%"></div>
+                </div>
+                <span class="text-sm font-bold text-rose-600">High</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="w-32 text-sm font-medium text-slate-700">New Entrants</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" style="width: 76%"></div>
+                </div>
+                <span class="text-sm font-bold text-amber-600">High</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="w-32 text-sm font-medium text-slate-700">Substitutes</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width: 50%"></div>
+                </div>
+                <span class="text-sm font-bold text-indigo-600">Medium</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="w-32 text-sm font-medium text-slate-700">Supplier Power</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 40%"></div>
+                </div>
+                <span class="text-sm font-bold text-emerald-600">Low</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span class="w-32 text-sm font-medium text-slate-700">Buyer Power</span>
+                <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-500 rounded-full" style="width: 70%"></div>
+                </div>
+                <span class="text-sm font-bold text-blue-600">High</span>
+              </div>
+            </div>
+
+            <!-- Overall Assessment Preview -->
+            <div class="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-semibold text-slate-900 text-sm mb-2">Key Insight</h4>
+              <p class="text-sm text-slate-600">The industry shows <span class="font-semibold text-rose-600">high competitive pressure</span> with strong rivalry and buyer power. Focus on differentiation strategies.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expandable Force Details -->
+        <div class="space-y-3">
+          <h3 class="font-bold text-slate-900">Detailed Analysis</h3>
+
+          <!-- Expandable Item -->
+          <details class="group bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <summary class="flex items-center gap-3 p-4 cursor-pointer hover:bg-slate-50">
+              <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center">
+                <span class="text-lg">🎯</span>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-semibold text-slate-900">Competitive Rivalry</h4>
+                <p class="text-xs text-slate-500">2 factors identified • High impact</p>
+              </div>
+              <span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold">4.5/5</span>
+              <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="p-4 pt-0 border-t border-slate-100 bg-slate-50 space-y-3">
+              <div class="bg-white p-4 rounded-lg border border-slate-200">
+                <div class="flex items-start justify-between mb-2">
+                  <h5 class="font-medium text-slate-900">High Number of Direct Competitors</h5>
+                  <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs font-medium">High</span>
+                </div>
+                <p class="text-sm text-slate-600">The market features several established players such as Engage, AB&Associates, and GICG, indicating a crowded landscape.</p>
+                <p class="text-xs text-slate-400 mt-2 italic">Evidence: Engage, AB&Associates, GICG</p>
+              </div>
+              <div class="bg-white p-4 rounded-lg border border-slate-200">
+                <div class="flex items-start justify-between mb-2">
+                  <h5 class="font-medium text-slate-900">Price Competition Pressure</h5>
+                  <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs font-medium">High</span>
+                </div>
+                <p class="text-sm text-slate-600">Competitors frequently engage in price-based competition, compressing margins across the industry.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="group bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <summary class="flex items-center gap-3 p-4 cursor-pointer hover:bg-slate-50">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
+                <span class="text-lg">🚪</span>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-semibold text-slate-900">Threat of New Entrants</h4>
+                <p class="text-xs text-slate-500">2 factors identified • High impact</p>
+              </div>
+              <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">3.8/5</span>
+              <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="p-4 pt-0 border-t border-slate-100 bg-slate-50">
+              <p class="text-sm text-slate-500">Click to expand and view detailed factors...</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 2: Dashboard Cards -->
+    <section id="option2" class="design-section">
+      <div class="mb-6">
+        <span class="px-3 py-1 bg-emerald-200 text-emerald-800 rounded-full text-xs font-semibold uppercase">Option 2</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-3">Dashboard-Style Metric Cards</h2>
+        <p class="text-slate-600 mt-1">Clean metric cards with scores prominently displayed. Better for quick scanning and executive views.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Porter's 5 Forces Analysis</h3>
+            <p class="text-sm text-slate-500">Industry Attractiveness Score: <span class="font-bold text-indigo-600">3.2/5</span> (Moderate)</p>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-xl">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Regenerate
+          </button>
+        </div>
+
+        <!-- Metric Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <!-- Card 1 -->
+          <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl p-5 text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">🎯</span>
+              <span class="text-3xl font-bold">4.5</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">Competitive Rivalry</h4>
+            <p class="text-rose-100 text-xs">HIGH - Multiple strong competitors</p>
+            <div class="mt-3 flex items-center gap-1">
+              <div class="flex-1 h-1.5 bg-rose-400 rounded-full">
+                <div class="h-full bg-white rounded-full" style="width: 90%"></div>
+              </div>
+              <span class="text-xs font-medium">2</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-5 text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">🚪</span>
+              <span class="text-3xl font-bold">3.8</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">New Entrants</h4>
+            <p class="text-amber-100 text-xs">HIGH - Low barriers to entry</p>
+            <div class="mt-3 flex items-center gap-1">
+              <div class="flex-1 h-1.5 bg-amber-400 rounded-full">
+                <div class="h-full bg-white rounded-full" style="width: 76%"></div>
+              </div>
+              <span class="text-xs font-medium">2</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl p-5 text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">🔄</span>
+              <span class="text-3xl font-bold">2.5</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">Substitutes</h4>
+            <p class="text-indigo-100 text-xs">MEDIUM - Some alternatives exist</p>
+            <div class="mt-3 flex items-center gap-1">
+              <div class="flex-1 h-1.5 bg-indigo-400 rounded-full">
+                <div class="h-full bg-white rounded-full" style="width: 50%"></div>
+              </div>
+              <span class="text-xs font-medium">2</span>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-5 text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">📦</span>
+              <span class="text-3xl font-bold">2.0</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">Supplier Power</h4>
+            <p class="text-emerald-100 text-xs">LOW - Many supplier options</p>
+            <div class="mt-3 flex items-center gap-1">
+              <div class="flex-1 h-1.5 bg-emerald-400 rounded-full">
+                <div class="h-full bg-white rounded-full" style="width: 40%"></div>
+              </div>
+              <span class="text-xs font-medium">2</span>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-2xl">🛒</span>
+              <span class="text-3xl font-bold">3.5</span>
+            </div>
+            <h4 class="font-semibold text-sm mb-1">Buyer Power</h4>
+            <p class="text-blue-100 text-xs">HIGH - Price-sensitive customers</p>
+            <div class="mt-3 flex items-center gap-1">
+              <div class="flex-1 h-1.5 bg-blue-400 rounded-full">
+                <div class="h-full bg-white rounded-full" style="width: 70%"></div>
+              </div>
+              <span class="text-xs font-medium">2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabbed Details Section -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="flex border-b border-slate-200 bg-slate-50">
+            <button class="px-6 py-3 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white">All Factors</button>
+            <button class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">High Impact</button>
+            <button class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">Medium Impact</button>
+            <button class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">Low Impact</button>
+          </div>
+          <div class="p-4 max-h-80 overflow-y-auto">
+            <table class="w-full">
+              <thead class="text-xs text-slate-500 uppercase">
+                <tr>
+                  <th class="text-left py-2 px-3">Force</th>
+                  <th class="text-left py-2 px-3">Factor</th>
+                  <th class="text-left py-2 px-3">Impact</th>
+                  <th class="text-left py-2 px-3">Evidence</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">
+                <tr class="border-t border-slate-100 hover:bg-slate-50">
+                  <td class="py-3 px-3"><span class="px-2 py-1 bg-rose-100 text-rose-700 rounded text-xs font-medium">Rivalry</span></td>
+                  <td class="py-3 px-3 font-medium text-slate-900">High Number of Direct Competitors</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs">High</span></td>
+                  <td class="py-3 px-3 text-slate-500 text-xs">Engage, AB&Associates, GICG</td>
+                </tr>
+                <tr class="border-t border-slate-100 hover:bg-slate-50">
+                  <td class="py-3 px-3"><span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs font-medium">Entrants</span></td>
+                  <td class="py-3 px-3 font-medium text-slate-900">Constant Influx of New Competitors</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded text-xs">High</span></td>
+                  <td class="py-3 px-3 text-slate-500 text-xs">Market sees new entries regularly</td>
+                </tr>
+                <tr class="border-t border-slate-100 hover:bg-slate-50">
+                  <td class="py-3 px-3"><span class="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">Substitutes</span></td>
+                  <td class="py-3 px-3 font-medium text-slate-900">Availability of In-house Solutions</td>
+                  <td class="py-3 px-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs">Medium</span></td>
+                  <td class="py-3 px-3 text-slate-500 text-xs">In-house trainers possible</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option 3: Two-Column Detail View -->
+    <section id="option3" class="design-section">
+      <div class="mb-6">
+        <span class="px-3 py-1 bg-amber-200 text-amber-800 rounded-full text-xs font-semibold uppercase">Option 3</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-3">Two-Column Interactive Detail View</h2>
+        <p class="text-slate-600 mt-1">Force selector on left, detailed factors on right. Good for in-depth analysis and editing.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 border-b border-slate-200">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Porter's 5 Forces</h3>
+            <p class="text-sm text-slate-500">Click a force to view details</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">
+              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export
+            </button>
+            <button class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg">
+              New Analysis
+            </button>
+          </div>
+        </div>
+
+        <div class="flex">
+          <!-- Left: Force Selector -->
+          <div class="w-72 border-r border-slate-200 bg-slate-50">
+            <div class="p-3 space-y-2">
+              <!-- Selected Force -->
+              <button class="w-full text-left p-4 rounded-xl bg-white border-2 border-indigo-500 shadow-sm">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center">
+                    <span class="text-xl">🎯</span>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-slate-900 text-sm">Competitive Rivalry</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold text-rose-600">HIGH</span>
+                      <span class="text-xs text-slate-400">• 2 factors</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold">
+                    4.5
+                  </div>
+                </div>
+              </button>
+
+              <!-- Other Forces -->
+              <button class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
+                    <span class="text-xl">🚪</span>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-slate-900 text-sm">Threat of New Entrants</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold text-amber-600">HIGH</span>
+                      <span class="text-xs text-slate-400">• 2 factors</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm">
+                    3.8
+                  </div>
+                </div>
+              </button>
+
+              <button class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center">
+                    <span class="text-xl">🔄</span>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-slate-900 text-sm">Threat of Substitutes</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold text-indigo-600">MEDIUM</span>
+                      <span class="text-xs text-slate-400">• 2 factors</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-sm">
+                    2.5
+                  </div>
+                </div>
+              </button>
+
+              <button class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
+                    <span class="text-xl">📦</span>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-slate-900 text-sm">Supplier Power</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold text-emerald-600">LOW</span>
+                      <span class="text-xs text-slate-400">• 2 factors</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">
+                    2.0
+                  </div>
+                </div>
+              </button>
+
+              <button class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-slate-300">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+                    <span class="text-xl">🛒</span>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-semibold text-slate-900 text-sm">Buyer Power</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-bold text-blue-600">HIGH</span>
+                      <span class="text-xs text-slate-400">• 2 factors</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-sm">
+                    3.5
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Detail View -->
+          <div class="flex-1 p-6">
+            <!-- Force Header -->
+            <div class="flex items-start justify-between mb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-rose-100 flex items-center justify-center">
+                  <span class="text-3xl">🎯</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-slate-900">Competitive Rivalry</h3>
+                  <p class="text-slate-500">Intensity of competition among existing competitors</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-3xl font-bold text-rose-600">4.5</div>
+                <div class="text-sm text-slate-500">out of 5</div>
+              </div>
+            </div>
+
+            <!-- Factors List -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-slate-900">Identified Factors</h4>
+                <button class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">+ Add Factor</button>
+              </div>
+
+              <!-- Factor Cards -->
+              <div class="space-y-3">
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer group">
+                  <div class="flex items-start justify-between mb-3">
+                    <h5 class="font-semibold text-slate-900">High Number of Direct Competitors</h5>
+                    <div class="flex items-center gap-2">
+                      <span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold">High Impact</span>
+                      <button class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 transition-opacity">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-slate-600 text-sm leading-relaxed">The market features several established players such as Engage, AB&Associates, and GICG, indicating a crowded landscape where multiple firms are vying for the same customer base.</p>
+                  <div class="mt-4 flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Evidence:</span>
+                    <span class="px-2 py-1 bg-slate-200 text-slate-600 rounded text-xs">Engage</span>
+                    <span class="px-2 py-1 bg-slate-200 text-slate-600 rounded text-xs">AB&Associates</span>
+                    <span class="px-2 py-1 bg-slate-200 text-slate-600 rounded text-xs">GICG</span>
+                  </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer group">
+                  <div class="flex items-start justify-between mb-3">
+                    <h5 class="font-semibold text-slate-900">Price Competition Pressure</h5>
+                    <div class="flex items-center gap-2">
+                      <span class="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold">High Impact</span>
+                      <button class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 transition-opacity">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-slate-600 text-sm leading-relaxed">Competitors frequently engage in price-based competition, leading to margin compression across the industry. This forces companies to either differentiate on value or accept lower profitability.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-8 mt-16">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <p class="text-sm">Strategy Formulation - Design Mockups</p>
+      <p class="text-xs mt-2">These are clickable HTML mockups for review. Select your preferred design.</p>
+    </div>
+  </footer>
+</body>
+</html>

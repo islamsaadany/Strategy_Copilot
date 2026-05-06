@@ -1,0 +1,1109 @@
+1. Executive Summary
+The Problem
+The platform was originally built for consultants who:
+
+Have documents and findings from clients
+Upload documents → AI generates outcomes → Consultant reviews/edits
+Are experts who know what good looks like
+However, individual users (non-consultants) need a different approach:
+
+They don't have documents ready
+They may not know what information is needed
+They need guidance through questions to surface their own knowledge
+They need a conversational, guided experience
+The Solution
+Implement a dual-approach system that offers:
+
+Approach	User Type	Flow
+Expert	Consultants with documents	Upload → Generate → Review
+Copilot	Individuals without documents	Questions → Answers → Generate → Review
+Both approaches converge at AI Generation - the difference is only in how we gather the input material.
+
+Key Design Principles
+Contextual Integration - User chooses approach per component (not globally)
+Mixing Allowed - Users can upload documents AND do guided sessions (richer context)
+Seamless Experience - Both approaches feel native, not bolted-on
+Progress Persistence - Auto-save everything, resume anytime
+Gap Detection - AI identifies missing information and suggests how to fill it
+2. User Types & Approaches
+Expert Approach (Consultants)
+Documents (from client)
+    ↓
+Upload to Platform
+    ↓
+AI Extracts & Analyzes
+    ↓
+Generates Outcomes
+    ↓
+Consultant Reviews/Edits
+    ↓
+Confirms & Moves Forward
+Characteristics:
+
+Already have raw material (client data)
+Know what good looks like
+Need AI to accelerate synthesis
+Focus on refinement, not discovery
+Copilot Approach (Individuals)
+Structured Questions
+    ↓
+User Answers (from their knowledge)
+    ↓
+AI Synthesizes Answers
+    ↓
+Generates Same Outcomes
+    ↓
+User Reviews/Edits
+    ↓
+Confirms & Moves Forward
+Characteristics:
+
+Don't have documents ready
+May not know what's needed
+Need guidance to surface knowledge
+Focus on discovery, then refinement
+Hybrid Approach (Both)
+Documents + Guided Answers
+    ↓
+Combined Context
+    ↓
+AI Uses All Inputs
+    ↓
+Richer Outcomes
+    ↓
+Review/Edit
+When to use:
+
+Partial documents that don't cover everything
+Want to supplement docs with personal insights
+AI detects gaps in documents, offers to fill via questions
+3. Copilot Intensity Map
+Phase	Component	Copilot Intensity	What Copilot Does
+1. Foundation	Who We Are	🔴 High	7 structured questions
+Purpose	🔴 High	4 discovery questions
+Winning Aspiration	🔴 High	4 vision questions
+North Star	🔴 High	5 metrics questions
+Core Values	🔴 High	5 culture questions
+2. Analysis	General SWOT	🔴 High	4 mini-sessions (S/W/O/T)
+Department SWOT	🟡 Medium	AI pre-fill + verification conversation
+Micro (Porter's)	✅ Already Copilot	5 guided questions (existing)
+Macro (DESTEP)	✅ Already Copilot	6 guided questions (existing)
+3. Strategy	Corporate	🟡 Medium	Guided IFE/EFE scoring
+Competitive	🟡 Medium	Value discipline choice questions
+Directional	🟢 Low	AI recommends → User edits
+Capabilities	🟢 Low	AI recommends → User edits
+4. Plans	Tactical	🟢 Low	AI generates from directions
+Objectives	🟢 Low	AI generates → User adjusts
+
+5. Phase 2: Analysis - Design
+5.1 Overview
+Analysis has 4 sub-components:
+
+General SWOT - 4 mini-sessions (Strengths, Weaknesses, Opportunities, Threats)
+Department SWOT - AI pre-fills from General SWOT, user verifies/expands
+Micro Analysis - Already conversational (Porter's 5 Forces)
+Macro Analysis - Already conversational (DESTEP)
+5.2 General SWOT - Four Mini-Sessions
+Instead of one long session, SWOT is broken into 4 focused mini-sessions that user can complete in any order.
+
+Strengths Discovery (4 Questions)
+#	Question	What It Probes
+1	What do customers consistently praise about your organization? What keeps them coming back?	Customer-perceived strengths
+2	What unique resources, skills, or capabilities do you have that competitors lack?	Unique capabilities
+3	What do you do better than anyone else in your market? What's your "unfair advantage"?	Competitive advantage
+4	What advantages come from your history, relationships, location, or reputation?	Structural advantages
+Weaknesses Discovery (4 Questions)
+#	Question	What It Probes
+1	What do customers complain about or wish you did better?	Customer-perceived gaps
+2	What resources or capabilities are you lacking compared to competitors?	Capability gaps
+3	What internal processes cause the most friction, delays, or frustration?	Operational weaknesses
+4	Where do you typically lose deals or customers, and why?	Competitive vulnerabilities
+Opportunities Discovery (4 Questions)
+#	Question	What It Probes
+1	What market trends or changes could benefit your organization in the next 2-3 years?	Market trends
+2	What unmet customer needs have you noticed that you could potentially address?	Unmet needs
+3	What weaknesses do your competitors have that you could exploit?	Competitor gaps
+4	What new technologies, partnerships, or regulatory changes could create opportunities for you?	External enablers
+Threats Discovery (4 Questions)
+#	Question	What It Probes
+1	What are competitors doing that concerns you most?	Competitive threats
+2	What market or industry changes could negatively impact your business?	Market risks
+3	Which of your weaknesses could become critical if left unaddressed?	Internal risks
+4	What economic, regulatory, or technological shifts could disrupt your business model?	External disruptions
+5.3 SWOT Input Display
+┌─────────────────────────────────────────────────────────────┐
+│  Analysis > General SWOT                                    │
+│                                                              │
+│  📥 YOUR INPUTS                                              │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ 💬 Guided Sessions                                      ││
+│  │ ├── Strengths Discovery (4 answers)    [View] [+ Add]   ││
+│  │ ├── Weaknesses Discovery (4 answers)   [View] [+ Add]   ││
+│  │ └── Opportunities Discovery (3 answers)[View] [+ Add]   ││
+│  │                                                         ││
+│  │ 📄 Uploaded Documents                                   ││
+│  │ ├── Market Research Q4.pdf             [View] [Delete]  ││
+│  │ └── Competitor Analysis.xlsx           [View] [Delete]  ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  ⚠️ Missing: No inputs for Threats yet                      │
+│     [💬 Answer Questions] or [📄 Upload Document]           │
+│                                                              │
+│  [Generate SWOT from all inputs →]                          │
+└─────────────────────────────────────────────────────────────┘
+5.4 SWOT Generation Trigger
+Generate button becomes active when:
+
+At least 2 SWOT categories have input (guided answers OR documents)
+Warning shown if inputs are thin
+Gap Detection:
+
+AI reads uploaded documents
+Identifies which S/W/O/T categories are covered
+Suggests guided questions for uncovered areas
+5.5 Department SWOT - AI Pre-fill with Conversation
+Flow:
+
+User navigates to Department SWOT tab
+Selects a department (e.g., "Marketing")
+AI shows what it found from General SWOT:
+┌─────────────────────────────────────────────────────────────┐
+│  Department SWOT > Marketing                                │
+│                                                              │
+│  🤖 Based on your General SWOT, I found these relevant to   │
+│     Marketing:                                               │
+│                                                              │
+│  Strengths:                                                  │
+│  • Strong brand recognition                                  │
+│    (from General SWOT: "Well-known brand in the region...")  │
+│  • Digital marketing capabilities                            │
+│    (from General SWOT: "Advanced digital presence...")       │
+│                                                              │
+│  Weaknesses:                                                 │
+│  • Limited budget                                            │
+│    (from General SWOT: "Resource constraints in...")         │
+│                                                              │
+│  Does this look right? Would you like to adjust or add more? │
+│                                                              │
+│  [Looks Good ✓] [Adjust These] [Add More Strengths] [Add More Weaknesses]
+└─────────────────────────────────────────────────────────────┘
+User can verify, edit, or expand
+Conversation continues if user wants to add more
+Final department SWOT saved
+5.6 Micro & Macro - Already Copilot
+Existing Features (no changes needed):
+
+5-question flow for Porter's 5 Forces (Micro)
+6-question flow for DESTEP (Macro)
+"Help me understand" → explanation
+"Answer for me" → AI generates suggested answer
+"Explain differently" → personalized explanation
+"Deep Research" → research prompt generation
+5.7 Micro/Macro Feedback to SWOT
+After completing Micro or Macro analysis:
+
+┌─────────────────────────────────────────────────────────────┐
+│  ✓ Micro Analysis Complete                                  │
+│                                                              │
+│  Your competitive analysis revealed new insights that could │
+│  enhance your SWOT analysis:                                 │
+│                                                              │
+│  • High supplier concentration → potential Threat            │
+│  • Competitor weakness in service → potential Opportunity    │
+│                                                              │
+│  [Update SWOT with insights] [Keep SWOT as is]              │
+└─────────────────────────────────────────────────────────────┘
+6. Guided Session UX Patterns
+6.1 Session Panel Layout
+Guided sessions appear in a slideout panel (not modal):
+
+┌────────────────────────────────┬─────────────────────────┐
+│                                │  Guided Session         │
+│  Main Page Content             │  ───────────────────    │
+│  (visible for context)         │                         │
+│                                │  Question 3 of 7        │
+│                                │  ━━━━━━━━━━○○○○        │
+│                                │                         │
+│                                │  🤖 What makes your     │
+│                                │  organization unique    │
+│                                │  compared to others?    │
+│                                │                         │
+│                                │  ┌───────────────────┐  │
+│                                │  │ User types here   │  │
+│                                │  └───────────────────┘  │
+│                                │                         │
+│                                │  [← Back] [Continue →]  │
+└────────────────────────────────┴─────────────────────────┘
+6.2 Question Flow (One-by-One)
+Each question appears individually with:
+
+Progress indicator (Question X of Y)
+The question text
+Input field for answer
+Back/Continue navigation
+6.3 Shallow Answer Handling
+If user gives a shallow answer (e.g., "Quality" for competitive advantage):
+
+Always probe with 1-2 follow-ups:
+
+🤖 "Quality is important! Can you tell me more specifically -
+    what aspect of quality? Is it product durability, service
+    responsiveness, attention to detail, or something else?"
+AI accepts the elaboration and moves on. Maximum 2 follow-up probes per question.
+
+6.4 Session Persistence
+Auto-save always:
+
+Progress saved after each answer
+No warning on close (seamless)
+"Resume Session" appears when user returns
+Progress bar shows where they left off
+6.5 Session Completion Flow
+For Foundation components:
+
+Last question answered
+Summary screen appears: "Here's what I understood..."
+Shows all Q&A pairs
+Options: [Edit Answers] [Confirm & Generate]
+On confirm: AI generates component content
+Content fills main form
+For SWOT mini-sessions:
+
+Last question answered
+AI generates SWOT items from answers
+Shows draft items: "Based on your answers, here are your Strengths..."
+Options: [Edit Items] [Add More] [Confirm]
+On confirm: Items saved to SWOT
+6.6 Re-running/Editing Sessions
+If user wants to modify a completed session:
+
+Edit Mode:
+
+Shows all previous answers
+User can modify any answer
+Can add new Q&A pairs
+Preserves existing work while allowing refinement
+
+10. Phase Completion Rules
+10.1 Foundation Phase
+Required to move to Analysis:
+
+All 5 components must have content
+Content can come from: guided session, document upload, or manual entry
+Each component must be confirmed (not just draft)
+Completion Indicators:
+
+Per-component: ✓ when content exists and confirmed
+Phase: "Complete" when all 5 are ✓
+10.2 Analysis Phase
+Required to move to Strategy:
+
+General SWOT must be complete (minimum requirement)
+If Micro Analysis started → must be completed
+If Macro Analysis started → must be completed
+If Micro/Macro completed → should update SWOT with insights
+Optional but Recommended:
+
+Department SWOT (if departments configured)
+Micro Analysis (Porter's 5 Forces)
+Macro Analysis (DESTEP)
+Completion Flow:
+
+General SWOT ✓ (required)
+    ↓
+[Optional] Micro Analysis → Updates SWOT
+    ↓
+[Optional] Macro Analysis → Updates SWOT
+    ↓
+[Optional] Department SWOT
+    ↓
+Ready for Strategy Phase
+
+Appendix A: Component-Question Mapping
+Analysis Components
+Component	Sessions	Questions per Session
+General SWOT	4 (S/W/O/T)	4 each
+Department SWOT	Per department	AI pre-fill + verification
+Micro Analysis	1	5 (existing)
+Macro Analysis	1	6 (existing)
+
+15. Department SWOT - Detailed Flow
+Prerequisite: User must configure departments in Project Settings before Department SWOT becomes available.
+
+15.1 Department Setup Flow
+User enters Analysis > Department SWOT tab
+    ↓
+If no departments configured:
+    ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Department SWOT                                             │
+│                                                              │
+│  ⚠️ No departments configured                                │
+│                                                              │
+│  To analyze strengths and weaknesses by department,         │
+│  first set up your departments in Project Settings.         │
+│                                                              │
+│  [Go to Project Settings →]                                 │
+└─────────────────────────────────────────────────────────────┘
+15.2 After Departments Configured
+User returns to Department SWOT tab
+    ↓
+Shows department selector:
+    ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Department SWOT                                             │
+│                                                              │
+│  Select a department to analyze:                            │
+│                                                              │
+│  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐│
+│  │ Marketing       │ │ Operations      │ │ Finance         ││
+│  │ ○ Not started   │ │ ○ Not started   │ │ ○ Not started   ││
+│  └─────────────────┘ └─────────────────┘ └─────────────────┘│
+│  ┌─────────────────┐ ┌─────────────────┐                    │
+│  │ HR              │ │ IT              │                    │
+│  │ ○ Not started   │ │ ○ Not started   │                    │
+│  └─────────────────┘ └─────────────────┘                    │
+└─────────────────────────────────────────────────────────────┘
+15.3 Per-Department Guided Session
+When user selects a department (e.g., "Marketing"):
+
+Step 1: AI Pre-fill from General SWOT
+
+🤖 "I've analyzed your General SWOT for items relevant to Marketing.
+    Here's what I found:
+
+    Strengths:
+    • Strong brand recognition
+      (from General SWOT: "Well-known brand in the region...")
+    • Digital marketing capabilities
+      (from General SWOT: "Advanced digital presence...")
+
+    Weaknesses:
+    • Limited budget
+      (from General SWOT: "Resource constraints in...")
+
+    Does this look right for your Marketing team?"
+
+    [Looks Good ✓] [Adjust These] [Add More]
+Step 2: If "Add More" or nothing found - Guided Questions
+
+Questions specific to the department:
+
+#	Question	What It Probes
+1	What does your [Department] team do particularly well? What are they known for?	Department strengths
+2	What unique skills or capabilities does your [Department] team have?	Unique capabilities
+3	What challenges does your [Department] team face? What holds them back?	Department weaknesses
+4	What resources or support does your [Department] team need but doesn't have?	Resource gaps
+15.4 Department Questions - AI Personalization
+The AI should reference:
+
+Foundation context - Company industry, size, competitive edge
+General SWOT - Organization-wide findings
+Department name - Tailored to the specific department
+Example for Marketing:
+
+🤖 "You mentioned in your Foundation that you serve healthcare companies.
+    What marketing strategies work best for reaching your healthcare
+    audience? What does your Marketing team excel at?"
+Example for IT:
+
+🤖 "You noted 'technology struggles' as a weakness earlier.
+    What specific IT challenges does your team face?
+    What capabilities are they lacking?"
+15.5 Department Completion Status
+┌─────────────────────────────────────────────────────────────┐
+│  Department SWOT                                             │
+│                                                              │
+│  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐│
+│  │ Marketing       │ │ Operations      │ │ Finance         ││
+│  │ ✓ Complete      │ │ ◐ In progress   │ │ ○ Not started   ││
+│  │ 3S, 2W          │ │ 1S, 0W          │ │                 ││
+│  └─────────────────┘ └─────────────────┘ └─────────────────┘│
+│                                                              │
+│  Overall: 2 of 5 departments complete                       │
+└─────────────────────────────────────────────────────────────┘
+15.6 Department Completion Requirements
+Decision: User can complete any subset of departments.
+
+Not all departments are required to have SWOT analysis
+User decides which departments need detailed analysis
+Progress shows "X of Y departments complete" for visibility
+No blocking - user can proceed to next phase with partial completion
+15.7 Adding Departments Mid-Analysis
+Decision: Add via Project Settings, appears immediately.
+
+If user needs to add a new department after starting analysis:
+
+Go to Project Settings
+Add the new department
+Return to Department SWOT tab
+New department appears in the selector
+Settings remains the source of truth for department list.
+
+15.8 Department Questions Consistency
+Decision: Same 4 questions for all departments.
+
+Consistent experience across departments
+AI personalization (referencing context) provides customization
+Questions are department-agnostic but AI makes them specific:
+"What does your Marketing team do particularly well?"
+"What does your IT team do particularly well?"
+Keeps implementation simple
+Can add department-specific questions later if needed
+16. Expert Path & Cross-Phase Behaviors
+16.1 Expert Path Clarification
+Decision: Content required either way (upload OR guided session).
+
+Experts can upload documents to Foundation and generate without guided questions
+Individuals can use guided sessions to generate Foundation content
+Both paths produce Foundation content that unlocks Analysis
+The "Guide Me" tab exists for experts but they can ignore it
+Foundation content is the prerequisite, not the method of creation
+16.2 Mixing Approaches Across Phases
+Decision: Fully flexible - users can mix approaches.
+
+User can use upload path for Foundation, then switch to Copilot for Analysis
+AI can still reference generated Foundation content (not just guided session answers)
+No forced consistency between phases
+Each phase/component independently chooses approach
+16.3 Micro/Macro Context Enhancement
+Decision: Enhance Micro (Porter's 5) and Macro (DESTEP) with Foundation context.
+
+Current conversational flow remains, but questions become smarter:
+
+Current:
+
+🤖 "Tell me about competitive rivalry in your industry"
+Enhanced:
+
+🤖 "You mentioned you're in healthcare tech serving hospitals.
+    Tell me about competitive rivalry - who are your main competitors
+    for hospital IT budgets?"
+Keep existing "Help me understand", "Answer for me" features
+Add Foundation references to make questions more relevant
+No structural changes, just smarter prompts
+16.4 SWOT Update from Micro/Macro
+Decision: Suggestion prompt after completing Micro or Macro.
+
+After completing Porter's 5 Forces or DESTEP:
+
+┌─────────────────────────────────────────────────────────────┐
+│  ✓ Micro Analysis Complete                                  │
+│                                                              │
+│  We found 3 insights that could enhance your SWOT:          │
+│                                                              │
+│  • High supplier concentration → potential Threat            │
+│  • Competitor weakness in service → potential Opportunity    │
+│  • Low buyer switching costs → potential Threat              │
+│                                                              │
+│  [Review & Add to SWOT]  [Skip for now]                     │
+└─────────────────────────────────────────────────────────────┘
+Non-intrusive: user decides what to add
+Shows specific suggestions with rationale
+Can skip and add manually later
+17. Edge Cases & Data Integrity
+17.1 Department Deletion with SWOT Data
+Decision: Warning before deletion, then remove data.
+
+When user tries to delete a department that has SWOT data:
+
+┌─────────────────────────────────────────────────────────────┐
+│  ⚠️ Delete Marketing Department?                            │
+│                                                              │
+│  This department has SWOT analysis data:                    │
+│  • 3 Strengths                                               │
+│  • 2 Weaknesses                                              │
+│                                                              │
+│  This data will be permanently deleted.                     │
+│                                                              │
+│  [Cancel]  [Delete Anyway]                                  │
+└─────────────────────────────────────────────────────────────┘
+Prevents accidental data loss
+User makes informed decision
+Data deleted if they proceed
+17.2 Foundation Reset After Analysis
+Decision: Allow with warning about downstream impact.
+
+When user tries to clear/reset Foundation after completing Analysis:
+
+┌─────────────────────────────────────────────────────────────┐
+│  ⚠️ Reset Foundation?                                        │
+│                                                              │
+│  Your Foundation content is referenced by:                  │
+│  • Analysis guided sessions (context used in questions)     │
+│  • SWOT items (may reference Foundation findings)           │
+│                                                              │
+│  Resetting won't delete Analysis, but future generations    │
+│  will lack this context.                                    │
+│                                                              │
+│  [Cancel]  [Reset Anyway]                                   │
+└─────────────────────────────────────────────────────────────┘
+Users have control over their data
+Clear explanation of consequences
+Existing Analysis preserved but context degraded
+18. Export & Documentation
+18.1 Guided Session Export
+Decision: Optional - user chooses to include or exclude.
+
+When exporting project (Excel/PowerPoint):
+
+┌─────────────────────────────────────────────────────────────┐
+│  Export Options                                              │
+│                                                              │
+│  ☑️ Foundation content                                       │
+│  ☑️ SWOT Analysis                                            │
+│  ☑️ Micro & Macro Analysis                                   │
+│  ☐ Include Guided Session Q&A (audit trail)                 │
+│                                                              │
+│  [Export]                                                   │
+└─────────────────────────────────────────────────────────────┘
+Default: exclude (clean output)
+Optional: include for full audit trail
+Appears as appendix section when included
+18.2 Knowledge Hub Updates
+Decision: Add guided questions as new section in each phase's Knowledge Hub page.
+
+New section in Foundation Knowledge Hub:
+
+## Guided Discovery Questions
+
+These questions help you build your Foundation through guided conversation.
+You can also use them to prepare answers before starting a project.
+
+### Who We Are (7 Questions)
+1. What type of organization are you?
+2. What products, services, or solutions do you offer?
+...
+Valuable for users who want to prepare offline
+Complements existing theoretical content
+Links to guided sessions in the app
+19. Implementation Roadmap
+19.1 Recommended Implementation Order
+Phase 1: Foundation Guided Sessions
+
+Build guided session infrastructure (panel, persistence, snapshots)
+Implement 5 Foundation component sessions (25 questions total)
+Add Upload vs Guide Me tabs
+Test end-to-end flow
+Phase 2: General SWOT Guided Sessions
+
+Implement 4 SWOT mini-sessions (16 questions total)
+Add gap detection for mixed inputs (upload + guided)
+Input sources display (Your Inputs section)
+Phase 3: Department SWOT with AI Pre-fill
+
+Department setup prerequisite check
+AI pre-fill from General SWOT
+Per-department guided questions
+Completion status tracking
+Phase 4: Micro/Macro Context Enhancement
+
+Add Foundation context to existing Porter's 5 questions
+Add Foundation context to existing DESTEP questions
+No structural changes, just smarter prompts
+Phase 5: Cross-Phase Features
+
+SWOT update suggestions from Micro/Macro
+Cross-phase context referencing polish
+Export options for guided sessions
+19.2 Dependencies
+Phase 1 (Foundation)
+    ↓
+Phase 2 (SWOT) ←── depends on Foundation for context
+    ↓
+Phase 3 (Department) ←── depends on General SWOT for pre-fill
+    ↓
+Phase 4 (Micro/Macro) ←── depends on Foundation for context
+    ↓
+Phase 5 (Cross-Phase) ←── depends on all above
+
+
+22. Situational Analysis Implementation Plan (Phase 2)
+Note: This section documents the complete implementation plan for rolling out Copilot Flow across all Situational Analysis components. Aligned in session on February 2026.
+
+22.1 Overview & Scope
+Objective: Implement Copilot (guided questions) support for Situational Analysis while keeping Expert (document upload) mode functional.
+
+Components in Scope:
+
+Component	Current State	Target State	Priority
+General SWOT	Upload files → AI generates	Upload OR Guided sessions (4 mini-sessions)	🔴 High
+Department SWOT	Generate from General SWOT	AI pre-fill + verification conversation	🟡 Medium
+Micro Analysis	✅ 5 guided questions	Add Foundation context to questions	🟢 Low
+Macro Analysis	✅ 6 guided questions	Add Foundation context to questions	🟢 Low
+Key Design Decisions (Aligned):
+
+No choice screen - Use tabs with both options (Upload + Guide Me) per tab
+Expert Mode - Keep current document upload, add AI validation warnings
+Copilot Mode - 4 mini-sessions (S/W/O/T), 4 questions each
+Hybrid allowed - Users can upload documents AND do guided sessions
+Foundation context - AI references Foundation answers in questions
+Optional components - Only General SWOT required; Department, Micro, Macro optional
+22.2 Implementation Phases
+Phase 1: General SWOT Guided Sessions (HIGH PRIORITY)
+Scope: Implement 4 mini-sessions for Strengths, Weaknesses, Opportunities, Threats discovery.
+
+New Components:
+
+File	Purpose
+components/analysis/SwotGuidedSession.tsx	Modal panel for SWOT guided questions
+components/analysis/SwotSessionButton.tsx	Button to start/continue/refine session per category
+components/analysis/SwotSessionSummary.tsx	Summary view showing all Q&A before generation
+New API Endpoints:
+
+Endpoint	Method	Purpose
+/api/analysis/guided-session	POST	Create/update guided session
+/api/analysis/guided-session/[projectId]/[category]	GET	Get session for S/W/O/T category
+/api/analysis/guided-session/[id]/complete	POST	Mark session complete
+Database Changes:
+
+model SwotGuidedSession {
+  id              String    @id @default(cuid())
+  projectId       String
+  category        String    // 'strengths' | 'weaknesses' | 'opportunities' | 'threats'
+
+  // Question & Answer data
+  questions       Json      // [{id, question, answer, answeredAt, followUps}]
+
+  // Status tracking
+  status          String    @default("not_started") // 'not_started' | 'in_progress' | 'completed'
+  currentQuestion Int       @default(0)
+
+  // Foundation context snapshot (for AI personalization)
+  foundationContext Json?
+
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  completedAt     DateTime?
+
+  // Relations
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, category])
+  @@index([projectId])
+}
+Guided Questions (Approved):
+
+Strengths Discovery (4 Questions):
+
+"What do customers consistently praise about your organization? What keeps them coming back?"
+"What unique resources, skills, or capabilities do you have that competitors lack?"
+"What do you do better than anyone else in your market? What's your 'unfair advantage'?"
+"What advantages come from your history, relationships, location, or reputation?"
+Weaknesses Discovery (4 Questions):
+
+"What do customers complain about or wish you did better?"
+"What resources or capabilities are you lacking compared to competitors?"
+"What internal processes cause the most friction, delays, or frustration?"
+"Where do you typically lose deals or customers, and why?"
+Opportunities Discovery (4 Questions):
+
+"What market trends or changes could benefit your organization in the next 2-3 years?"
+"What unmet customer needs have you noticed that you could potentially address?"
+"What weaknesses do your competitors have that you could exploit?"
+"What new technologies, partnerships, or regulatory changes could create opportunities?"
+Threats Discovery (4 Questions):
+
+"What are competitors doing that concerns you most?"
+"What market or industry changes could negatively impact your business?"
+"Which of your weaknesses could become critical if left unaddressed?"
+"What economic, regulatory, or technological shifts could disrupt your business model?"
+Foundation Context Integration:
+
+When user starts a guided session, fetch Foundation content and personalize questions:
+
+// Example personalized question
+const foundationContext = await fetchFoundationContent(projectId)
+
+// Generic question:
+"What do customers consistently praise about your organization?"
+
+// Personalized (if Foundation exists):
+"You mentioned you're a ${foundationContext.companyType} serving ${foundationContext.targetSegment}.
+What do these customers consistently praise about your organization?"
+UI Flow:
+
+┌─────────────────────────────────────────────────────────────┐
+│  [General SWOT]  [Department]  [Micro]  [Macro]             │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  General SWOT Analysis                                       │
+│                                                              │
+│  📥 YOUR INPUTS                                              │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ 💬 Guided Sessions                                      ││
+│  │ ├── Strengths     ○ Not started    [Start →]           ││
+│  │ ├── Weaknesses    ○ Not started    [Start →]           ││
+│  │ ├── Opportunities ○ Not started    [Start →]           ││
+│  │ └── Threats       ○ Not started    [Start →]           ││
+│  │                                                         ││
+│  │ 📄 Uploaded Documents                                   ││
+│  │ └── (No documents yet)              [Upload Files]      ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  [Generate SWOT →] (disabled until inputs exist)            │
+└─────────────────────────────────────────────────────────────┘
+
+Session States:
+○ Not started  → [Start →]
+◐ In progress  → [Continue →] (green)
+✓ Completed    → [View/Edit] (with checkmark)
+Phase 2: Your Inputs Display + Document Validation
+Scope: Show all input sources clearly, add AI validation for document uploads.
+
+Document Validation Rules:
+
+Check	Rule	Warning Message
+Coverage	Documents should mention at least 2 of 4 SWOT categories	"Your documents focus mainly on [X]. Consider adding information about [missing categories]."
+Internal vs External	Need both internal (S/W) and external (O/T) content	"Your documents cover internal factors but lack market/external analysis."
+Specificity	Documents should have concrete facts, not just opinions	"Documents seem high-level. More specific data (numbers, examples) will improve SWOT quality."
+Recency	Warn if documents mention old dates (>2 years)	"Some documents reference [year]. Ensure information is still relevant."
+Validation Behavior:
+
+Soft warning only - user can "Generate Anyway"
+1 document minimum is acceptable if it passes checks
+Show warnings in a dismissible alert above Generate button
+New API Endpoint:
+
+Endpoint	Method	Purpose
+/api/analysis/validate-documents	POST	AI validates document coverage
+Validation Response:
+
+interface DocumentValidationResult {
+  isValid: boolean
+  warnings: {
+    type: 'coverage' | 'internal_external' | 'specificity' | 'recency'
+    message: string
+    severity: 'low' | 'medium' | 'high'
+  }[]
+  detectedCategories: {
+    strengths: boolean
+    weaknesses: boolean
+    opportunities: boolean
+    threats: boolean
+  }
+  canGenerate: boolean // Always true (soft warnings only)
+}
+Your Inputs Component:
+
+┌─────────────────────────────────────────────────────────────┐
+│  📥 YOUR INPUTS                                              │
+│  ─────────────────────────────────────────────────────────  │
+│                                                              │
+│  💬 GUIDED SESSIONS                     Total: 12 answers   │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ ✓ Strengths (4 answers)              [View] [Edit]      ││
+│  │ ✓ Weaknesses (4 answers)             [View] [Edit]      ││
+│  │ ◐ Opportunities (2 answers)          [Continue]         ││
+│  │ ○ Threats                            [Start]            ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  📄 UPLOADED DOCUMENTS                  Total: 3 files      │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ • Market Research Q4.pdf (2.3 MB)    [View] [Delete]    ││
+│  │ • Competitor Analysis.xlsx (890 KB)  [View] [Delete]    ││
+│  │ • Customer Survey.pdf (1.1 MB)       [View] [Delete]    ││
+│  │                                                         ││
+│  │ [+ Upload More Files]                                   ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  ⚠️ Your documents focus mainly on external factors.        │
+│     Consider adding internal analysis for better SWOT.      │
+│                                                    [Dismiss] │
+│                                                              │
+│  [Generate SWOT from all inputs →]                          │
+└─────────────────────────────────────────────────────────────┘
+Phase 3: Gap Detection + Hybrid Generation
+Scope: AI identifies missing categories, combined generation from all inputs.
+
+Gap Detection Logic:
+
+After user completes some guided sessions OR uploads documents:
+
+AI analyzes what S/W/O/T categories are covered
+Shows visual indicator of coverage
+Suggests which guided sessions to complete
+Coverage Indicator:
+
+┌─────────────────────────────────────────────────────────────┐
+│  SWOT COVERAGE                                               │
+│                                                              │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │
+│  │ Strengths│ │Weaknesses│ │Opportun. │ │ Threats  │       │
+│  │    ✓     │ │    ✓     │ │    ◐     │ │    ○     │       │
+│  │  Ready   │ │  Ready   │ │ Partial  │ │ Missing  │       │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘       │
+│                                                              │
+│  💡 Tip: Complete Threats discovery for comprehensive SWOT  │
+│     [Start Threats Session →]                               │
+└─────────────────────────────────────────────────────────────┘
+Hybrid Generation (Combined Context):
+
+When generating SWOT with both documents AND guided answers:
+
+// Build combined prompt
+const prompt = `
+You are generating a SWOT analysis using multiple input sources.
+
+## FROM UPLOADED DOCUMENTS:
+${extractedDocumentText}
+
+## FROM USER'S GUIDED SESSIONS:
+
+### Strengths Discovery:
+Q: What do customers praise?
+A: ${strengthsAnswers[0]}
+...
+
+### Weaknesses Discovery:
+Q: What do customers complain about?
+A: ${weaknessesAnswers[0]}
+...
+
+## INSTRUCTIONS:
+- Synthesize insights from BOTH sources
+- Prioritize user's direct answers (more recent, specific knowledge)
+- Use documents to supplement and validate
+- Generate 5-7 items per SWOT category
+- Each item needs: title, description, evidence (cite source)
+`
+Generation Rules:
+
+Minimum to generate: At least 1 guided session completed OR 1 validated document
+Warning shown if only partial coverage
+User can always "Generate Anyway"
+Phase 4: Department SWOT AI Pre-fill
+Scope: AI reads General SWOT and pre-fills relevant items per department.
+
+Prerequisites:
+
+General SWOT must be completed
+Departments must be configured in Project Settings
+Flow:
+
+┌─────────────────────────────────────────────────────────────┐
+│  [General SWOT ✓]  [Department SWOT]  [Micro]  [Macro]      │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  Department SWOT Analysis                                    │
+│                                                              │
+│  Select a department:                                        │
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐            │
+│  │ Marketing   │ │ Operations  │ │ Finance     │            │
+│  │ ○ Not done  │ │ ○ Not done  │ │ ○ Not done  │            │
+│  └─────────────┘ └─────────────┘ └─────────────┘            │
+│                                                              │
+│  [Skip Department SWOT →] (optional component)              │
+└─────────────────────────────────────────────────────────────┘
+When department selected:
+
+┌─────────────────────────────────────────────────────────────┐
+│  Department SWOT > Marketing                    [← Back]    │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  🤖 Based on your General SWOT, I found these relevant to   │
+│     Marketing:                                               │
+│                                                              │
+│  STRENGTHS:                                                  │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ ☑️ Strong brand recognition                             ││
+│  │    (from General SWOT: "Well-known brand in region...")  ││
+│  │                                                         ││
+│  │ ☑️ Digital marketing capabilities                        ││
+│  │    (from General SWOT: "Advanced digital presence...")   ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  WEAKNESSES:                                                 │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ ☑️ Limited marketing budget                              ││
+│  │    (from General SWOT: "Resource constraints...")        ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  Does this look right for your Marketing team?              │
+│                                                              │
+│  [✓ Looks Good]  [Adjust These]  [+ Add More]               │
+└─────────────────────────────────────────────────────────────┘
+"Add More" triggers guided questions:
+
+#	Question	What It Probes
+1	What does your [Department] team do particularly well?	Department strengths
+2	What unique skills or capabilities does your [Department] team have?	Unique capabilities
+3	What challenges does your [Department] team face?	Department weaknesses
+4	What resources or support does your [Department] team need but doesn't have?	Resource gaps
+New API Endpoints:
+
+Endpoint	Method	Purpose
+/api/analysis/department-swot/prefill	POST	AI pre-fills from General SWOT
+/api/analysis/department-swot/guided-session	POST	Department-specific guided session
+Phase 5: Micro/Macro Foundation Context Enhancement
+Scope: Enhance existing Porter's 5 Forces and DESTEP questions with Foundation context.
+
+Changes:
+
+No structural changes to existing conversational flow
+Fetch Foundation content when starting Micro/Macro
+Pass to AI for question personalization
+Example Enhancement:
+
+// Current (generic):
+"Tell me about competitive rivalry in your industry"
+
+// Enhanced (with Foundation context):
+"You mentioned you're a healthcare tech company serving hospitals.
+Tell me about competitive rivalry - who are your main competitors
+for hospital IT budgets?"
+Files to Modify:
+
+File	Changes
+components/analysis/MicroAnalysisTab.tsx	Fetch and pass Foundation context
+components/analysis/MacroAnalysisTab.tsx	Fetch and pass Foundation context
+lib/ai/prompts/analysis/micro.ts	Add Foundation context to prompts
+lib/ai/prompts/analysis/macro.ts	Add Foundation context to prompts
+Phase 6: SWOT Update from Micro/Macro (DEFERRED)
+Scope: After completing Porter's or DESTEP, suggest SWOT updates.
+
+Status: Deferred to future implementation.
+
+Design (for future reference):
+
+┌─────────────────────────────────────────────────────────────┐
+│  ✓ Micro Analysis Complete                                  │
+│                                                              │
+│  Your competitive analysis revealed insights that could     │
+│  enhance your SWOT:                                         │
+│                                                              │
+│  Suggested additions:                                        │
+│  • High supplier concentration → potential Threat            │
+│  • Competitor weakness in service → potential Opportunity    │
+│  • Low buyer switching costs → potential Threat              │
+│                                                              │
+│  [Review & Add to SWOT]  [Skip for now]                     │
+└─────────────────────────────────────────────────────────────┘
+22.3 Phase 2 Completion Flow
+Required for Phase 3:
+
+General SWOT must be completed (generated and saved)
+Optional (can skip):
+
+Department SWOT
+Micro Analysis (Porter's 5 Forces)
+Macro Analysis (DESTEP)
+Completion Celebration:
+
+When General SWOT is complete, show celebration:
+
+┌─────────────────────────────────────────────────────────────┐
+│                                                              │
+│                          🎉                                  │
+│                                                              │
+│            SWOT Analysis Complete!                           │
+│                                                              │
+│  You've completed your Situational Analysis:                │
+│                                                              │
+│  ✅ General SWOT (12 items generated)                        │
+│  ○  Department SWOT (optional)                               │
+│  ○  Micro Analysis (optional)                                │
+│  ○  Macro Analysis (optional)                                │
+│                                                              │
+│  You can continue to Strategy Selection or enhance your     │
+│  analysis with optional components.                         │
+│                                                              │
+│  [Enhance Analysis]  [Continue to Strategy Selection →]     │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+Optional Component Skip UI:
+
+Each optional tab shows:
+
+┌─────────────────────────────────────────────────────────────┐
+│  [Department SWOT]                                          │
+│                                                              │
+│  💡 This analysis is optional but recommended               │
+│                                                              │
+│  Department SWOT helps you understand strengths and         │
+│  weaknesses at the team level.                              │
+│                                                              │
+│  [Start Department Analysis]  [Skip for now →]              │
+└─────────────────────────────────────────────────────────────┘
+22.4 Files Summary
+New Files to Create:
+
+File	Purpose
+components/analysis/SwotGuidedSession.tsx	Modal for SWOT guided questions
+components/analysis/SwotSessionButton.tsx	Start/Continue/Edit session button
+components/analysis/SwotSessionSummary.tsx	Summary view before generation
+components/analysis/YourInputsPanel.tsx	Display all input sources
+components/analysis/DocumentValidationAlert.tsx	Warning display for documents
+components/analysis/SwotCoverageIndicator.tsx	Visual coverage indicator
+components/analysis/AnalysisCelebration.tsx	Completion celebration modal
+components/analysis/DepartmentPrefillView.tsx	AI pre-fill display for dept SWOT
+lib/ai/prompts/analysis/swot-guided.ts	Prompts for guided SWOT generation
+lib/ai/prompts/analysis/document-validation.ts	Prompts for document validation
+lib/ai/prompts/analysis/department-prefill.ts	Prompts for department pre-fill
+app/api/analysis/guided-session/route.ts	CRUD for guided sessions
+app/api/analysis/guided-session/[projectId]/[category]/route.ts	Get session by category
+app/api/analysis/validate-documents/route.ts	Document validation endpoint
+app/api/analysis/department-swot/prefill/route.ts	Department pre-fill endpoint
+Files to Modify:
+
+File	Changes
+components/phases/analysis/AnalysisPage.tsx	Integrate new components, add input display
+components/analysis/MicroAnalysisTab.tsx	Add Foundation context
+components/analysis/MacroAnalysisTab.tsx	Add Foundation context
+app/api/swot/generate/route.ts	Support hybrid generation (docs + guided)
+app/api/swot/generate-stream/route.ts	Support hybrid generation (streaming)
+prisma/schema.prisma	Add SwotGuidedSession model
+22.5 Implementation Order
+Order	Phase	Effort	Dependencies
+1	Database: Add SwotGuidedSession model	Small	None
+2	API: Guided session CRUD endpoints	Medium	Database
+3	Component: SwotGuidedSession modal	Large	API
+4	Component: YourInputsPanel	Medium	API
+5	Integration: AnalysisPage with new components	Medium	Components
+6	API: Document validation endpoint	Medium	None
+7	Component: DocumentValidationAlert	Small	API
+8	API: Hybrid generation (docs + guided)	Medium	Guided sessions
+9	Component: SwotCoverageIndicator	Small	Integration
+10	Component: AnalysisCelebration	Small	Integration
+11	API: Department pre-fill endpoint	Medium	General SWOT
+12	Component: DepartmentPrefillView	Medium	API
+13	Enhancement: Micro/Macro Foundation context	Small	Foundation
+14	(Deferred) SWOT update from Micro/Macro	Medium	All above
+22.6 Testing Checklist
+General SWOT Copilot:
+
+ Can start guided session for each S/W/O/T category
+ Questions show Foundation context when available
+ Can pause and resume session (progress saved)
+ Can complete session and see summary
+ Can edit answers before generation
+ Short answer warning appears (<15 chars)
+ Generation works with only guided sessions
+ Generation works with only documents
+ Generation works with both (hybrid)
+Document Validation:
+
+ Validation runs on document upload
+ Warnings display correctly
+ Can dismiss warnings
+ Can "Generate Anyway" with warnings
+Your Inputs Display:
+
+ Shows all guided sessions with status
+ Shows all uploaded documents
+ Can view/edit completed sessions
+ Can delete documents
+Department SWOT:
+
+ Shows "configure departments" message if none set
+ AI pre-fills from General SWOT correctly
+ Can accept, adjust, or add more
+ Guided questions work for adding more
+ Can skip entire component
+Phase Completion:
+
+ Celebration shows when General SWOT complete
+ Can proceed to Strategy Selection
+ Optional components show skip option
+ Progress indicator accurate
