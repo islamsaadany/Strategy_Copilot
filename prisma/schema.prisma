@@ -50,6 +50,11 @@ model User {
   // Force password change (for temp passwords)
   mustChangePassword Boolean @default(false)
 
+  // Plan tier (feature gating, orthogonal to platformRole/UserRole which control access)
+  // SELF_SERVE: external users — guided questions only across phases
+  // INTERNAL_CONSULTANT: internal team — uploads, templates, import-finished, advanced tracks
+  planTier PlanTier @default(SELF_SERVE)
+
   // Two-Factor Authentication (Optional)
   twoFactorEnabled Boolean @default(false)
 
@@ -111,6 +116,22 @@ enum UserStatus {
   ACTIVE // Approved and can access platform
   SUSPENDED // Temporarily disabled
   DEACTIVATED // Permanently disabled
+}
+
+// Plan tier — orthogonal feature-gating dimension, separate from platformRole/projectRole
+// SELF_SERVE: external users with guided-questions-only experience
+// INTERNAL_CONSULTANT: internal team with full upload/template/import/advanced features
+enum PlanTier {
+  SELF_SERVE
+  INTERNAL_CONSULTANT
+}
+
+// Phase identifier used by the unified chat shell
+enum PhaseKey {
+  FOUNDATION
+  ANALYSIS
+  STRATEGY
+  PLANS
 }
 
 // NextAuth.js Account model (for OAuth providers)
@@ -374,6 +395,7 @@ model Project {
   comments                       Comment[]
   activityLogs                   ActivityLog[]
   projectSettings                ProjectSettings?
+  phaseChatMessages              PhaseChatMessage[] // Unified chat shell history per phase
 
   @@index([ownerId])
   @@index([workspaceId])
@@ -418,6 +440,41 @@ model GuidedSession {
   @@unique([projectId, phase, component])
   @@index([projectId])
   @@index([projectId, phase])
+}
+
+// ============================================
+// UNIFIED CHAT SHELL: PHASE CHAT HISTORY
+// ============================================
+
+// PhaseChatMessage stores the conversation history of the unified chat shell,
+// one row per message, ordered by createdAt within (projectId, phase).
+//
+// Per the unified-chat-shell design:
+// - Each phase has its own chat (siloed), but on entry the AI loads context
+//   from prior approved phases via existing prompt logic.
+// - Versions are created ONLY on explicit user approval (kind="approval" or
+//   kind="version_apply"). Refinement proposals are transient until applied.
+//
+// `kind` values:
+//   "text"           — plain user/assistant text
+//   "road_pick"      — user selected a road (answer_questions/upload_raw/template/import_finished)
+//   "proposal"       — assistant proposed content (transient, may or may not become an iteration)
+//   "approval"       — user approved a proposal → triggered commit-version
+//   "version_apply"  — user applied an existing version
+//   "system"         — system-level info (e.g., "you have N existing iterations")
+model PhaseChatMessage {
+  id         String   @id @default(uuid())
+  projectId  String
+  phase      PhaseKey
+  role       String // "user" | "assistant" | "system"
+  kind       String // see comment above
+  content    Json // free-form payload — text, proposed-element card, file refs, etc.
+  versionRef Int? // when this message proposes/commits an iteration version
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, phase, createdAt])
 }
 
 // ============================================

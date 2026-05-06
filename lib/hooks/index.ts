@@ -15,3 +15,6 @@ export {
   useRefineFoundation,
   useApplyFoundationVersion,
 } from './useFoundation'
+
+// Plan tier (feature gating for unified chat shell)
+export { usePlanTier } from './usePlanTier'

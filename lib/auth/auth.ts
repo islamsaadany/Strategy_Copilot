@@ -15,6 +15,9 @@ export type ProjectRole = 'OWNER' | 'SUPPORT'
 // User status types
 export type UserStatus = 'REGISTERED' | 'VERIFIED' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
 
+// Plan tier — feature-gating dimension orthogonal to platformRole
+export type PlanTier = 'SELF_SERVE' | 'INTERNAL_CONSULTANT'
+
 // Legacy type - kept for backward compatibility during migration
 export type UserRole = 'SUPER_USER' | 'PROJECT_LEAD' | 'PROJECT_SUPPORT'
 
@@ -27,6 +30,7 @@ declare module 'next-auth' {
       name?: string | null
       image?: string | null
       platformRole: PlatformRole
+      planTier: PlanTier
       status: UserStatus
       mustChangePassword: boolean
       defaultWorkspaceId?: string | null
@@ -41,6 +45,7 @@ declare module 'next-auth' {
     name?: string | null
     image?: string | null
     platformRole: PlatformRole
+    planTier: PlanTier
     status: UserStatus
     mustChangePassword: boolean
     defaultWorkspaceId?: string | null
@@ -306,6 +311,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             }
           }
 
+          // Plan tier — orthogonal to platformRole; defaults to SELF_SERVE for legacy users
+          // who pre-date the field
+          const planTierValue = (user as { planTier?: string }).planTier
+          const planTier: PlanTier = planTierValue === 'INTERNAL_CONSULTANT'
+            ? 'INTERNAL_CONSULTANT'
+            : 'SELF_SERVE'
+
           // Return user data for session
           const userData = {
             id: user.id,
@@ -313,6 +325,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name: user.name,
             image: user.image,
             platformRole,
+            planTier,
             status: user.status as UserStatus,
             mustChangePassword: user.mustChangePassword,
             defaultWorkspaceId: resolvedWorkspaceId,
@@ -340,6 +353,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id
         token.platformRole = user.platformRole
+        token.planTier = user.planTier
         token.role = user.role // Legacy field
         token.status = user.status
         token.mustChangePassword = user.mustChangePassword
@@ -368,23 +382,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (session.platformRole !== undefined) {
           token.platformRole = session.platformRole as PlatformRole
         }
+        if (session.planTier !== undefined) {
+          token.planTier = session.planTier as PlanTier
+        }
       }
 
       // Ensure critical fields are always set and workspace is valid.
       // THROTTLED: Only check DB every 5 minutes to avoid hammering Neon on every request.
       const needsPlatformRoleRefresh = token.id && !token.platformRole
+      const needsPlanTierRefresh = token.id && !token.planTier
       const lastChecked = (token.lastWorkspaceCheck as number) || 0
       const fiveMinutes = 5 * 60 * 1000
       const isCheckDue = Date.now() - lastChecked > fiveMinutes
       const needsWorkspaceResolution = token.id && !token.defaultWorkspaceId
 
-      // Only hit DB if: (a) platformRole missing, (b) workspace null needs resolution, or (c) periodic check is due
-      if (needsPlatformRoleRefresh || needsWorkspaceResolution || isCheckDue) {
+      // Only hit DB if: (a) platformRole missing, (b) planTier missing, (c) workspace null needs resolution, or (d) periodic check is due
+      if (needsPlatformRoleRefresh || needsPlanTierRefresh || needsWorkspaceResolution || isCheckDue) {
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
             select: {
               platformRole: true,
+              planTier: true,
               role: true,
               defaultWorkspaceId: true,
             }
@@ -408,6 +427,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 token.role = legacyRole || 'PROJECT_LEAD'
               }
               console.log('[JWT] Refreshed missing fields from DB for', token.email, '→ platformRole:', token.platformRole)
+            }
+
+            // Refresh planTier if missing or stale on periodic check
+            if (needsPlanTierRefresh || isCheckDue) {
+              const dbPlanTier = (dbUser as { planTier?: string }).planTier
+              token.planTier = dbPlanTier === 'INTERNAL_CONSULTANT'
+                ? 'INTERNAL_CONSULTANT'
+                : 'SELF_SERVE'
             }
 
             // Validate workspace: if token's workspace differs from DB, sync from DB
@@ -449,6 +476,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token) {
         session.user.id = token.id as string
         session.user.platformRole = token.platformRole as PlatformRole
+        session.user.planTier = (token.planTier as PlanTier) || 'SELF_SERVE'
         session.user.role = token.role as UserRole // Legacy field
         session.user.status = token.status as UserStatus
         session.user.mustChangePassword = token.mustChangePassword as boolean
