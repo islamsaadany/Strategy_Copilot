@@ -572,6 +572,105 @@ function RefinementModal({
 
 // Initial features data - add new features here when implementing
 const INITIAL_FEATURES: Feature[] = [
+  // Unified Foundation Chat (May 2026) - TEST THIS!
+  {
+    id: 'unified-foundation-chat',
+    name: 'Unified Foundation Chat (replaces Guided/Consultant tracks)',
+    description: `Replaced the two-track Foundation UX (Guided vs Consultant) with a single unified chat experience. Roads visible inside the chat are gated by the user's plan tier (Self-Serve vs Internal Consultant).
+
+TEST CASES:
+1. SELF-SERVE TIER:
+   - Set a test user's plan tier to Self-Serve in /admin/users
+   - Open Foundation in a project as that user
+   - Should see chat greeting + AnswerQuestionsRoad mounted directly (no road picker)
+   - Walk through all 5 elements one by one (existing guided session UX, just embedded in chat)
+   - On completion, an iteration v1 should be committed and appear on the right-side panel
+
+2. INTERNAL CONSULTANT TIER:
+   - Set the user's plan tier to Internal Consultant
+   - Open Foundation
+   - Should see road picker chips: Answer questions / Upload my data / Download template / Import finished work
+   - Pick "Upload my data" → drop interview docs → AI synthesizes → v1 committed
+   - Pick "Download template" → existing template + upload pipeline → v1
+   - Pick "Import finished work" → drop a finished Foundation doc → AI parses → v1
+
+3. POST-V1 REFINEMENT:
+   - After v1 exists, type a refinement request in the chat input (e.g. "make Purpose punchier")
+   - AI proposes v(N+1) as a card showing all 5 elements with "Changed" tags
+   - Click "Apply this revision" → v(N+1) committed → right-side panel updates
+   - Click "Discard" → no version created, system message confirms
+
+4. CHAT HISTORY PERSISTENCE:
+   - Refresh mid-flow — chat history should rehydrate from PhaseChatMessage table
+   - Messages from the previous session should still be visible
+
+5. COHERENCE REVIEW:
+   - Click "Run coherence review" on the right panel — both tiers should be able to access this
+   - Modal opens with the active version; existing flow
+
+6. CONTINUE TO ANALYSIS:
+   - "Continue to Analysis" button enabled only after v1 exists
+   - Opens FoundationCelebration → routes to /analysis`,
+    category: 'Foundation',
+    dateCreated: '2026-05-06',
+    filesModified: [
+      'components/phases/foundation/FoundationPage.tsx',
+      'components/foundation/FoundationChat.tsx',
+      'components/foundation/FoundationProposalCard.tsx',
+      'components/foundation/roads/AnswerQuestionsRoad.tsx',
+      'components/foundation/roads/UploadRawRoad.tsx',
+      'components/foundation/roads/TemplateRoad.tsx',
+      'components/foundation/roads/ImportFinishedRoad.tsx',
+      'components/foundation/index.ts',
+      'app/api/foundation/refine-preview/route.ts',
+      'app/api/foundation/commit-version/route.ts',
+      'app/api/foundation/import/route.ts',
+      'lib/chat/foundationRoadConfig.ts',
+    ],
+    tested: false,
+    status: 'Not Tested',
+    notes: '',
+  },
+  // Chat shell primitives + plan tier scaffolding (May 2026)
+  {
+    id: 'chat-shell-primitive',
+    name: 'ChatShell + plan-tier gating + phase-chat persistence',
+    description: `Cross-cutting infrastructure for the unified chat experience. Built once for Foundation, reused across Analysis/Strategy/Plans in subsequent ships.
+
+TEST CASES:
+1. PLAN TIER ADMIN TOGGLE:
+   - In /admin/users, change a user's Plan from Self-Serve to Internal Consultant
+   - Verify the change persists and appears in the user's session on next login
+   - Verify Foundation chat shows different roads based on the tier
+
+2. CHAT MESSAGE PERSISTENCE:
+   - Verify messages persist via /api/phase-chat/[projectId]/FOUNDATION
+   - Cross-session: log out and back in — chat history should still load
+   - Test with multiple projects — chat history should be scoped per project per phase
+
+3. APPROVAL-GATED VERSIONING:
+   - Verify that ONLY explicit user approval (per-element approve in answer-questions road, or single-package approve in upload roads, or Apply v(N+1) in refinement) creates a FoundationIteration row in the DB
+   - Refinement preview (refine-preview API) should NOT write to the database`,
+    category: 'Foundation',
+    dateCreated: '2026-05-06',
+    filesModified: [
+      'prisma/schema.prisma',
+      'lib/auth/auth.ts',
+      'lib/hooks/usePlanTier.ts',
+      'lib/chat/types.ts',
+      'lib/chat/foundationRoadConfig.ts',
+      'components/chat/ChatShell.tsx',
+      'components/chat/MessageBubble.tsx',
+      'components/chat/RoadPicker.tsx',
+      'components/chat/ApproveGate.tsx',
+      'app/api/phase-chat/[projectId]/[phase]/route.ts',
+      'app/api/admin/users/[id]/plan-tier/route.ts',
+      'app/admin/users/page.tsx',
+    ],
+    tested: false,
+    status: 'Not Tested',
+    notes: '',
+  },
   // Foundation Flow UX Improvements Phase 2 (February 2026) - TEST THIS!
   {
     id: 'foundation-flow-ux-phase2',

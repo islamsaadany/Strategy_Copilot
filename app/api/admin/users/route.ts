@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
         jobTitle: true,
         role: true,
         platformRole: true,
+        planTier: true,
         status: true,
         emailVerified: true,
         createdAt: true,

@@ -13,6 +13,7 @@ interface User {
   company: string | null
   jobTitle: string | null
   role: string
+  planTier?: 'SELF_SERVE' | 'INTERNAL_CONSULTANT'
   status: string
   emailVerified: string | null
   createdAt: string
@@ -277,6 +278,30 @@ export default function AdminUsersPage() {
     setConfirmModal({ type: 'role', userId, newRole })
   }
 
+  // Plan tier (orthogonal feature-gating dimension — fires immediately, no
+  // confirm modal since the change is fully reversible and not destructive).
+  const handlePlanTierChange = async (userId: string, newTier: string) => {
+    setActionLoading(userId)
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/plan-tier`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planTier: newTier }),
+      })
+      if (response.ok) {
+        await fetchUsers()
+        showAlert('success', 'Plan Tier Changed', `Plan tier set to ${newTier.replace('_', ' ').toLowerCase()}.`)
+      } else {
+        const data = await response.json()
+        showAlert('error', 'Plan Tier Change Failed', data.error || 'Failed to change plan tier')
+      }
+    } catch {
+      showAlert('error', 'Plan Tier Change Failed', 'Failed to change plan tier')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   // Modal confirm handlers
   const handleConfirmModalConfirm = () => {
     if (!confirmModal) return
@@ -525,6 +550,20 @@ export default function AdminUsersPage() {
                     )}
                   </div>
                   <span className="text-slate-300">|</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-400">Plan:</span>
+                    <select
+                      value={user.planTier || 'SELF_SERVE'}
+                      onChange={(e) => handlePlanTierChange(user.id, e.target.value)}
+                      disabled={actionLoading === user.id}
+                      className="text-xs font-medium px-2 py-1 rounded border border-slate-300 bg-white disabled:opacity-50"
+                      title="Plan tier — gates which roads (upload/template/import) appear in the unified chat shell"
+                    >
+                      <option value="SELF_SERVE">Self-serve</option>
+                      <option value="INTERNAL_CONSULTANT">Internal consultant</option>
+                    </select>
+                  </div>
+                  <span className="text-slate-300">|</span>
                   <span>{user._count.ownedProjects} projects</span>
                   <span className="text-slate-300">|</span>
                   <span>{new Date(user.createdAt).toLocaleDateString()}</span>
@@ -628,20 +667,32 @@ export default function AdminUsersPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      {user.role === 'ADMIN' ? (
-                        getRoleBadge(user.role)
-                      ) : (
+                      <div className="flex flex-col gap-1">
+                        {user.role === 'ADMIN' ? (
+                          getRoleBadge(user.role)
+                        ) : (
+                          <select
+                            value={user.role}
+                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                            disabled={actionLoading === user.id}
+                            className="text-xs font-medium px-2 py-1 rounded border border-slate-300 bg-white disabled:opacity-50 cursor-pointer"
+                          >
+                            <option value="PROJECT_LEAD">Lead Consultant</option>
+                            <option value="PROJECT_SUPPORT">Support Consultant</option>
+                            <option value="ADMIN">Admin</option>
+                          </select>
+                        )}
                         <select
-                          value={user.role}
-                          onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                          value={user.planTier || 'SELF_SERVE'}
+                          onChange={(e) => handlePlanTierChange(user.id, e.target.value)}
                           disabled={actionLoading === user.id}
                           className="text-xs font-medium px-2 py-1 rounded border border-slate-300 bg-white disabled:opacity-50 cursor-pointer"
+                          title="Plan tier — gates which roads (upload/template/import) appear in the unified chat shell"
                         >
-                          <option value="PROJECT_LEAD">Lead Consultant</option>
-                          <option value="PROJECT_SUPPORT">Support Consultant</option>
-                          <option value="ADMIN">Admin</option>
+                          <option value="SELF_SERVE">Self-serve</option>
+                          <option value="INTERNAL_CONSULTANT">Internal consultant</option>
                         </select>
-                      )}
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col gap-1">
